@@ -2,6 +2,9 @@
 const PAGE_TITLE = 'ACETECH EMBALAGENS — Controle de Processo e Inspeção - Impressão';
 const REPORT_RECIPIENT = 'devhenrique.js@gmail.com';
 const REPORT_SUBJECT = 'ALTERAÇÃO NOS LOTES DE TINTAS - CONTROLE DE PROCESSO ACETECH IMPRESÃO';
+const GMAIL_SCOPES = 'https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/userinfo.email';
+// Configure aqui o Client ID OAuth 2.0 (Google Cloud Console) para o domínio onde o site está hospedado
+const GOOGLE_CLIENT_ID = '';
 
 const BASE_CATALOG = [
   {
@@ -537,6 +540,15 @@ try {
   lotOverrides = {};
   customInks = [];
 }
+
+// Token mantido apenas em memoria (nunca salvo em localStorage/sessionStorage)
+let gmailAccessToken = null;
+let gmailUserEmail = null;
+let gmailNotice = '';
+let tokenClient = null;
+let pendingReportChanges = null;
+let pendingNewInkObj = null;
+
 let impressaoTipo = '';
 let recursoUtilizado = '';
 const bobHoras = {};
@@ -572,6 +584,107 @@ function getPdfTitle() {
   return parts.length ? parts.join('_') : 'AceTech_Embalagens_Planilha';
 }
 
+// --- Conexao Gmail (Google Identity Services) ---
+function renderGmailBox() {
+  const box = document.getElementById('gmail-box');
+  if (!box) return;
+  if (gmailAccessToken && gmailUserEmail) {
+    box.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">' +
+      '<strong>Conexão Gmail</strong>' +
+      '<span style="background:#dcfce7;color:#166534;padding:1px 6px;border-radius:3px;font-size:10px;font-weight:700;">Conectado</span>' +
+      '</div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+      '<div style="overflow:hidden;text-overflow:ellipsis;"><b>' + gmailUserEmail + '</b><div style="font-size:10px;color:#64748b;">Relatórios → ' + REPORT_RECIPIENT + '</div></div>' +
+      '<button type="button" class="btn btn-outline" onclick="disconnectGmail()">Sair</button>' +
+      '</div>';
+    return;
+  }
+
+  box.innerHTML =
+    '<div style="font-weight:700;margin-bottom:4px;">Conexão Gmail (Alteração de Lotes)</div>' +
+    '<p style="margin:0 0 6px;font-size:10.5px;color:#475569;">Para alterar lotes ou adicionar tintas, conecte seu Gmail. Um relatório será enviado para <b>' + REPORT_RECIPIENT + '</b>.</p>' +
+    '<button type="button" class="gsi-material-button" onclick="connectGmail()">' +
+    '<span class="gsi-material-button-content-wrapper">' +
+    '<span class="gsi-material-button-icon"><svg viewBox="0 0 48 48" width="18" height="18"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span>' +
+    '<span class="gsi-material-button-contents">Conectar com Google (Gmail)</span>' +
+    '</span></button>' +
+    (gmailNotice ? '<div style="margin-top:6px;padding:6px;background:#fef2f2;border:1px solid #fca5a5;color:#b91c1c;border-radius:3px;font-size:10.5px;">' + gmailNotice + '</div>' : '');
+}
+
+function connectGmail() {
+  gmailNotice = '';
+  if (!GOOGLE_CLIENT_ID) {
+    gmailNotice = 'Defina GOOGLE_CLIENT_ID no arquivo script.js com o seu Client ID OAuth 2.0 do Google Cloud Console.';
+    renderGmailBox();
+    return;
+  }
+  if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
+    gmailNotice = 'Biblioteca do Google ainda carregando. Tente novamente em instantes.';
+    renderGmailBox();
+    return;
+  }
+  if (!tokenClient) {
+    tokenClient = window.google.accounts.oauth2.initTokenClient({
+      client_id: GOOGLE_CLIENT_ID,
+      scope: GMAIL_SCOPES,
+      callback: async (resp) => {
+        if (resp.error || !resp.access_token) {
+          gmailNotice = 'Não foi possível autorizar o Gmail.';
+          renderGmailBox();
+          return;
+        }
+        gmailAccessToken = resp.access_token;
+        try {
+          const r = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+            headers: { Authorization: 'Bearer ' + gmailAccessToken }
+          });
+          const profile = await r.json();
+          gmailUserEmail = profile.email || 'Conta Google';
+        } catch (_) {
+          gmailUserEmail = 'Conta Google';
+        }
+        gmailNotice = '';
+        renderGmailBox();
+      }
+    });
+  }
+  tokenClient.requestAccessToken({ prompt: 'select_account' });
+}
+
+function disconnectGmail() {
+  if (gmailAccessToken && window.google && window.google.accounts && window.google.accounts.oauth2) {
+    window.google.accounts.oauth2.revoke(gmailAccessToken, () => {});
+  }
+  gmailAccessToken = null;
+  gmailUserEmail = null;
+  lotEditMode = false;
+  addInkMode = false;
+  updateLotEditUI();
+  const addBar = document.getElementById('add-ink-bar');
+  if (addBar) addBar.style.display = 'none';
+  renderGmailBox();
+  renderCatalog();
+}
+
+function requireGmailConnected() {
+  if (gmailAccessToken && gmailUserEmail) return true;
+  gmailNotice = 'Conecte seu Gmail antes de alterar um lote ou adicionar uma nova tinta.';
+  renderGmailBox();
+  return false;
+}
+
+function encodeBase64Utf8(str) {
+  const bytes = new TextEncoder().encode(str);
+  let binary = '';
+  for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+  return btoa(binary);
+}
+
+function encodeBase64UrlUtf8(str) {
+  return encodeBase64Utf8(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
 function toggleImpressao(tipo) {
   impressaoTipo = impressaoTipo === tipo ? '' : tipo;
   document.getElementById('btn-imp-int').textContent = (impressaoTipo === 'INTERNA' ? '[X] ' : '[ ] ') + 'Interna';
@@ -588,8 +701,11 @@ function toggleRecurso(val) {
 
 function toggleLotEditMode() {
   if (!lotEditMode) {
+    if (!requireGmailConnected()) return;
     draftLots = {};
     getCatalog().forEach((item) => { draftLots[item.id] = item.lot; });
+    addInkMode = false;
+    document.getElementById('add-ink-bar').style.display = 'none';
     lotEditMode = true;
   } else {
     saveAllLotEdits();
@@ -607,39 +723,32 @@ function cancelLotEditMode() {
 }
 
 function saveAllLotEdits() {
+  if (!requireGmailConnected()) return;
   const catalog = getCatalog();
   const changes = [];
   catalog.forEach((item) => {
-    if (draftLots[item.id] !== undefined && draftLots[item.id] !== item.lot) {
-      changes.push({ name: item.name, supplier: item.supplier, oldLot: item.lot, newLot: draftLots[item.id], id: item.id });
+    if (draftLots[item.id] !== undefined && draftLots[item.id].trim() !== item.lot) {
+      changes.push({ id: item.id, name: item.name, category: item.category, supplier: item.supplier, oldLot: item.lot, newLot: draftLots[item.id].trim(), isNew: false });
     }
   });
   if (changes.length === 0) {
     cancelLotEditMode();
     return;
   }
-  const nowStr = new Date().toLocaleString('pt-BR');
-  const body = encodeURIComponent(
-    'Relatório de Alteração de Lotes - ' + nowStr + '\n\n' +
-    changes.map((c) => c.name + ' (' + c.supplier + '): ' + c.oldLot + ' -> ' + c.newLot).join('\n')
-  );
-  window.location.href = 'mailto:' + REPORT_RECIPIENT + '?subject=' + encodeURIComponent(REPORT_SUBJECT) + '&body=' + body;
-  changes.forEach((c) => { lotOverrides[c.id] = c.newLot; });
-  localStorage.setItem('acetech_lot_overrides_v1', JSON.stringify(lotOverrides));
-  stations.forEach((st) => st.inks.forEach((ink) => { if (lotOverrides[ink.id] !== undefined) ink.lot = lotOverrides[ink.id]; }));
-  lotEditMode = false;
-  draftLots = {};
-  updateLotEditUI();
-  renderAll();
+  pendingNewInkObj = null;
+  openLotConfirmModal(changes);
 }
 
 function toggleAddInkForm() {
+  if (!addInkMode && !requireGmailConnected()) return;
   addInkMode = !addInkMode;
   const bar = document.getElementById('add-ink-bar');
   if (!addInkMode) {
     bar.style.display = 'none';
     return;
   }
+  lotEditMode = false;
+  updateLotEditUI();
   bar.style.display = 'block';
   bar.innerHTML =
     '<div><b>Adicionar Nova Tinta e Lote</b></div>' +
@@ -656,28 +765,124 @@ function toggleAddInkForm() {
     '<input id="new-ink-lot" placeholder="Número do Lote" />' +
     '<div style="display:flex;gap:6px;">' +
     '<button type="button" class="btn btn-outline" style="flex:1;" onclick="toggleAddInkForm()">Cancelar</button>' +
-    '<button type="button" class="btn btn-blue" style="flex:1;" onclick="saveNewInk()">Salvar Tinta</button>' +
+    '<button type="button" class="btn btn-blue" style="flex:1;" onclick="saveNewInk()">Adicionar e Enviar</button>' +
     '</div></div>';
 }
 
 function saveNewInk() {
-  const cat = document.getElementById('new-ink-cat').value;
+  if (!requireGmailConnected()) return;
+  const category = document.getElementById('new-ink-cat').value;
   const name = (document.getElementById('new-ink-name').value || '').trim();
   const supplier = (document.getElementById('new-ink-sup').value || '').trim();
   const lot = (document.getElementById('new-ink-lot').value || '').trim();
   if (!name || !supplier || !lot) return;
-  const id = 'custom-' + Date.now();
-  customInks.push({ id, category: cat, name, lot, supplier, swatchHex: '#64748B' });
-  localStorage.setItem('acetech_custom_inks_v1', JSON.stringify(customInks));
+  const newItem = { id: 'custom-' + Date.now(), category, name, lot, supplier, swatchHex: '#64748B' };
+  pendingNewInkObj = newItem;
+  openLotConfirmModal([{ id: newItem.id, name, category, supplier, oldLot: '', newLot: lot, isNew: true }]);
+}
+
+function openLotConfirmModal(changes) {
+  pendingReportChanges = changes;
   const nowStr = new Date().toLocaleString('pt-BR');
-  const body = encodeURIComponent(
-    'Relatório de Nova Tinta / Lote - ' + nowStr + '\n\n' +
-    '[NOVA TINTA] ' + name + ' (' + cat + ' · ' + supplier + ') -> Lote: ' + lot
-  );
-  window.location.href = 'mailto:' + REPORT_RECIPIENT + '?subject=' + encodeURIComponent(REPORT_SUBJECT) + '&body=' + body;
-  addInkMode = false;
-  document.getElementById('add-ink-bar').style.display = 'none';
-  renderAll();
+  const details = document.getElementById('lot-confirm-details');
+  details.innerHTML =
+    '<div style="background:#f8fafc;border:1px solid #cbd5e1;padding:8px;border-radius:4px;margin-bottom:8px;font-size:11px;">' +
+    '<div><b>De:</b> ' + (gmailUserEmail || '') + '</div>' +
+    '<div><b>Para:</b> ' + REPORT_RECIPIENT + '</div>' +
+    '<div><b>Assunto:</b> ' + REPORT_SUBJECT + '</div>' +
+    '<div><b>Data / Hora:</b> ' + nowStr + '</div>' +
+    '</div>' +
+    '<div style="max-height:200px;overflow-y:auto;border:1px solid #cbd5e1;border-radius:4px;padding:6px;font-size:11px;">' +
+    changes.map((c) => c.isNew
+      ? '<div style="padding:4px 0;border-bottom:1px solid #f1f5f9;"><b>[NOVA TINTA]</b> ' + c.name + ' (' + c.category + ' · ' + c.supplier + ') → Lote: <b>' + c.newLot + '</b></div>'
+      : '<div style="padding:4px 0;border-bottom:1px solid #f1f5f9;"><b>[ALTERAÇÃO]</b> ' + c.name + ' (' + c.category + ' · ' + c.supplier + '): ' + c.oldLot + ' → <b>' + c.newLot + '</b></div>'
+    ).join('') +
+    '</div>' +
+    '<div id="lot-confirm-error" style="display:none;margin-top:8px;padding:6px;background:#fef2f2;border:1px solid #fca5a5;color:#b91c1c;border-radius:4px;font-size:11px;"></div>';
+  document.getElementById('lot-confirm-modal').style.display = 'flex';
+}
+
+function closeLotConfirmModal() {
+  document.getElementById('lot-confirm-modal').style.display = 'none';
+  pendingReportChanges = null;
+  pendingNewInkObj = null;
+}
+
+async function confirmAndSendGmail() {
+  if (!pendingReportChanges || !gmailAccessToken) return;
+  const btn = document.getElementById('confirm-send-gmail-btn');
+  const errEl = document.getElementById('lot-confirm-error');
+  btn.disabled = true;
+  btn.textContent = 'Enviando Gmail...';
+  errEl.style.display = 'none';
+
+  try {
+    const nowStr = new Date().toLocaleString('pt-BR');
+    const bodyLines = [
+      'RELATÓRIO AUTOMÁTICO — CONTROLE DE PROCESSO ACETECH IMPRESSÃO',
+      '====================================================================',
+      'Data e Hora da Alteração: ' + nowStr,
+      'Responsável (Gmail): ' + (gmailUserEmail || 'Usuário conectado'),
+      '',
+      'ALTERAÇÕES REALIZADAS NOS LOTES / TINTAS:',
+      '--------------------------------------------------------------------',
+      ...pendingReportChanges.map((c, idx) => c.isNew
+        ? (idx + 1) + '. [NOVA TINTA ADICIONADA] ' + c.name + ' (' + c.category + ' · ' + c.supplier + ') -> Lote: ' + c.newLot
+        : (idx + 1) + '. [LOTE ALTERADO] ' + c.name + ' (' + c.category + ' · ' + c.supplier + '): ' + c.oldLot + ' -> ' + c.newLot
+      ),
+      '--------------------------------------------------------------------'
+    ];
+    const encodedSubject = '=?UTF-8?B?' + encodeBase64Utf8(REPORT_SUBJECT) + '?=';
+    const mime = [
+      'To: ' + REPORT_RECIPIENT,
+      'Subject: ' + encodedSubject,
+      'MIME-Version: 1.0',
+      'Content-Type: text/plain; charset="UTF-8"',
+      'Content-Transfer-Encoding: base64',
+      '',
+      encodeBase64Utf8(bodyLines.join('\n'))
+    ].join('\r\n');
+
+    const res = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + gmailAccessToken, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ raw: encodeBase64UrlUtf8(mime) })
+    });
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error((errData.error && errData.error.message) || ('Erro HTTP ' + res.status));
+    }
+
+    if (pendingNewInkObj) {
+      customInks.push(pendingNewInkObj);
+      localStorage.setItem('acetech_custom_inks_v1', JSON.stringify(customInks));
+      addInkMode = false;
+      document.getElementById('add-ink-bar').style.display = 'none';
+    } else {
+      pendingReportChanges.forEach((c) => { lotOverrides[c.id] = c.newLot; });
+      localStorage.setItem('acetech_lot_overrides_v1', JSON.stringify(lotOverrides));
+      stations.forEach((st) => st.inks.forEach((ink) => { if (lotOverrides[ink.id] !== undefined) ink.lot = lotOverrides[ink.id]; }));
+      lotEditMode = false;
+      draftLots = {};
+      updateLotEditUI();
+    }
+
+    const banner = document.getElementById('report-success-banner');
+    if (banner) {
+      banner.style.display = 'block';
+      banner.innerHTML =
+        '<div><b>Relatório enviado para ' + REPORT_RECIPIENT + '!</b> (' + nowStr + ')</div>' +
+        '<button type="button" class="btn btn-blue" style="width:100%;margin-top:6px;" onclick="openCodeModal()">Copiar Códigos Atualizados (HTML / Script / Style)</button>';
+    }
+    closeLotConfirmModal();
+    renderAll();
+  } catch (err) {
+    errEl.textContent = err && err.message ? err.message : 'Falha ao enviar o e-mail pelo Gmail.';
+    errEl.style.display = 'block';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Confirmar e Enviar para devhenrique.js@gmail.com';
+  }
 }
 
 function updateLotEditUI() {
@@ -688,7 +893,7 @@ function updateLotEditUI() {
   btn.classList.toggle('btn-outline', !lotEditMode);
   if (lotEditMode) {
     bar.style.display = 'block';
-    bar.innerHTML = '<div><b>Edição em lote</b> — Altere todos os números desejados e clique em Salvar Lotes.</div>' +
+    bar.innerHTML = '<div><b>Edição em lote</b> — Altere os números desejados e clique em Salvar Lotes.</div>' +
       '<div style="display:flex;gap:6px;margin-top:6px;">' +
       '<button type="button" class="btn btn-outline" style="flex:1;" onclick="cancelLotEditMode()">Cancelar</button>' +
       '<button type="button" class="btn btn-blue" style="flex:1;" onclick="saveAllLotEdits()">Salvar Lotes</button></div>';
@@ -698,6 +903,13 @@ function updateLotEditUI() {
 }
 
 let currentCodeTab = 'html';
+function buildFullStandaloneScriptSource() {
+  const updatedCatalogText = JSON.stringify(getCatalog(), null, 2);
+  const src = document.documentElement.dataset.scriptSource || '';
+  if (src) return src;
+  return 'const BASE_CATALOG = ' + updatedCatalogText + ';\n// Dica: mantenha uma copia de script.js atualizada com este BASE_CATALOG.';
+}
+
 function openCodeModal() {
   document.getElementById('code-modal').style.display = 'flex';
   switchCodeTab(currentCodeTab);
@@ -715,9 +927,14 @@ function switchCodeTab(tab) {
     }
   });
   const ta = document.getElementById('code-modal-textarea');
-  if (tab === 'html') ta.value = document.documentElement.outerHTML;
-  if (tab === 'js') ta.value = '/* Atualize BASE_CATALOG com: */\nconst BASE_CATALOG = ' + JSON.stringify(getCatalog(), null, 2) + ';';
-  if (tab === 'css') ta.value = Array.from(document.styleSheets).map((s) => Array.from(s.cssRules || []).map((r) => r.cssText).join('\n')).join('\n');
+  if (tab === 'html') ta.value = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  if (tab === 'js') ta.value = buildFullStandaloneScriptSource();
+  if (tab === 'css') {
+    ta.value = Array.from(document.styleSheets)
+      .map((s) => { try { return Array.from(s.cssRules || []).map((r) => r.cssText).join('\n'); } catch (_) { return ''; } })
+      .filter(Boolean)
+      .join('\n');
+  }
 }
 function copyCurrentCode() {
   const ta = document.getElementById('code-modal-textarea');
@@ -877,6 +1094,7 @@ function renderVersoRows() {
 }
 
 function renderAll() {
+  renderGmailBox();
   document.getElementById('station-buttons').innerHTML = stations.map((s) =>
     '<button type="button" class="st-btn ' + (s.n === activeStation ? 'active' : '') + '" onclick="setActive(' + s.n + ')">0' + s.n + '</button>'
   ).join('');
