@@ -1,4 +1,8 @@
 // AceTech Embalagens — Planilha desenvolvida por Henrique Pereira Lima
+const PAGE_TITLE = 'ACETECH EMBALAGENS — Controle de Processo e Inspeção - Impressão';
+const REPORT_RECIPIENT = 'devhenrique.js@gmail.com';
+const REPORT_SUBJECT = 'ALTERAÇÃO NOS LOTES DE TINTAS - CONTROLE DE PROCESSO ACETECH IMPRESÃO';
+
 const BASE_CATALOG = [
   {
     "id": "lm-am-bz",
@@ -522,12 +526,16 @@ document.addEventListener('keydown', (e) => {
 let activeStation = 1;
 let selectedCategory = 'TODAS';
 let lotEditMode = false;
+let addInkMode = false;
 let draftLots = {};
 let lotOverrides = {};
+let customInks = [];
 try {
   lotOverrides = JSON.parse(localStorage.getItem('acetech_lot_overrides_v1') || '{}');
+  customInks = JSON.parse(localStorage.getItem('acetech_custom_inks_v1') || '[]');
 } catch (_) {
   lotOverrides = {};
+  customInks = [];
 }
 let impressaoTipo = '';
 let recursoUtilizado = '';
@@ -545,7 +553,7 @@ const CATEGORY_FILTERS = [
 ];
 
 function getCatalog() {
-  return BASE_CATALOG.map((item) => ({
+  return [...BASE_CATALOG, ...customInks].map((item) => ({
     ...item,
     lot: lotOverrides[item.id] !== undefined ? lotOverrides[item.id] : item.lot
   }));
@@ -615,14 +623,60 @@ function saveAllLotEdits() {
     'Relatório de Alteração de Lotes - ' + nowStr + '\n\n' +
     changes.map((c) => c.name + ' (' + c.supplier + '): ' + c.oldLot + ' -> ' + c.newLot).join('\n')
   );
-  // Abre composição para devhenrique.js@gmail.com no modo offline/HTML estático
-  window.location.href = 'mailto:devhenrique.js@gmail.com?subject=' + encodeURIComponent('ALTERAÇÃO DE LOTES ACETECH') + '&body=' + body;
+  window.location.href = 'mailto:' + REPORT_RECIPIENT + '?subject=' + encodeURIComponent(REPORT_SUBJECT) + '&body=' + body;
   changes.forEach((c) => { lotOverrides[c.id] = c.newLot; });
   localStorage.setItem('acetech_lot_overrides_v1', JSON.stringify(lotOverrides));
   stations.forEach((st) => st.inks.forEach((ink) => { if (lotOverrides[ink.id] !== undefined) ink.lot = lotOverrides[ink.id]; }));
   lotEditMode = false;
   draftLots = {};
   updateLotEditUI();
+  renderAll();
+}
+
+function toggleAddInkForm() {
+  addInkMode = !addInkMode;
+  const bar = document.getElementById('add-ink-bar');
+  if (!addInkMode) {
+    bar.style.display = 'none';
+    return;
+  }
+  bar.style.display = 'block';
+  bar.innerHTML =
+    '<div><b>Adicionar Nova Tinta e Lote</b></div>' +
+    '<div style="display:grid;gap:5px;margin-top:6px;">' +
+    '<select id="new-ink-cat">' +
+    '<option value="COR ANJO LM">COR ANJO LM</option>' +
+    '<option value="COR ANJO GL">COR ANJO GL</option>' +
+    '<option value="CROMIAS ANJO LM">CROMIAS ANJO LM</option>' +
+    '<option value="CROMIAS ANJO GL">CROMIAS ANJO GL</option>' +
+    '<option value="WIKOFF">WIKOFF</option>' +
+    '</select>' +
+    '<input id="new-ink-name" placeholder="Nome da Tinta (ex: AZUL ROYAL)" />' +
+    '<input id="new-ink-sup" placeholder="Fornecedor (ex: Anjo LM)" />' +
+    '<input id="new-ink-lot" placeholder="Número do Lote" />' +
+    '<div style="display:flex;gap:6px;">' +
+    '<button type="button" class="btn btn-outline" style="flex:1;" onclick="toggleAddInkForm()">Cancelar</button>' +
+    '<button type="button" class="btn btn-blue" style="flex:1;" onclick="saveNewInk()">Salvar Tinta</button>' +
+    '</div></div>';
+}
+
+function saveNewInk() {
+  const cat = document.getElementById('new-ink-cat').value;
+  const name = (document.getElementById('new-ink-name').value || '').trim();
+  const supplier = (document.getElementById('new-ink-sup').value || '').trim();
+  const lot = (document.getElementById('new-ink-lot').value || '').trim();
+  if (!name || !supplier || !lot) return;
+  const id = 'custom-' + Date.now();
+  customInks.push({ id, category: cat, name, lot, supplier, swatchHex: '#64748B' });
+  localStorage.setItem('acetech_custom_inks_v1', JSON.stringify(customInks));
+  const nowStr = new Date().toLocaleString('pt-BR');
+  const body = encodeURIComponent(
+    'Relatório de Nova Tinta / Lote - ' + nowStr + '\n\n' +
+    '[NOVA TINTA] ' + name + ' (' + cat + ' · ' + supplier + ') -> Lote: ' + lot
+  );
+  window.location.href = 'mailto:' + REPORT_RECIPIENT + '?subject=' + encodeURIComponent(REPORT_SUBJECT) + '&body=' + body;
+  addInkMode = false;
+  document.getElementById('add-ink-bar').style.display = 'none';
   renderAll();
 }
 
@@ -643,6 +697,33 @@ function updateLotEditUI() {
   }
 }
 
+let currentCodeTab = 'html';
+function openCodeModal() {
+  document.getElementById('code-modal').style.display = 'flex';
+  switchCodeTab(currentCodeTab);
+}
+function closeCodeModal() {
+  document.getElementById('code-modal').style.display = 'none';
+}
+function switchCodeTab(tab) {
+  currentCodeTab = tab;
+  ['html', 'js', 'css'].forEach((t) => {
+    const el = document.getElementById('tab-' + t);
+    if (el) {
+      el.classList.toggle('btn-blue', t === tab);
+      el.classList.toggle('btn-outline', t !== tab);
+    }
+  });
+  const ta = document.getElementById('code-modal-textarea');
+  if (tab === 'html') ta.value = document.documentElement.outerHTML;
+  if (tab === 'js') ta.value = '/* Atualize BASE_CATALOG com: */\nconst BASE_CATALOG = ' + JSON.stringify(getCatalog(), null, 2) + ';';
+  if (tab === 'css') ta.value = Array.from(document.styleSheets).map((s) => Array.from(s.cssRules || []).map((r) => r.cssText).join('\n')).join('\n');
+}
+function copyCurrentCode() {
+  const ta = document.getElementById('code-modal-textarea');
+  navigator.clipboard.writeText(ta.value || '');
+}
+
 function syncAll() {
   const maq = document.getElementById('maquina').value;
   const op = document.getElementById('op').value || '________';
@@ -655,7 +736,7 @@ function syncAll() {
   document.getElementById('v-produto').textContent = document.getElementById('produto').value;
   document.getElementById('v-maq-gf').textContent = (maq === 'Comexi 01 Grandes Formatos' ? '[X] ' : '[ ] ') + 'COMEXI GRANDES FORMATOS';
   document.getElementById('v-maq-02').textContent = (maq === 'Comexi 02 Imp' ? '[X] ' : '[ ] ') + 'COMEXI 02 IMP';
-  document.title = getPdfTitle();
+  document.title = PAGE_TITLE;
   renderVersoRows();
   saveState();
 }
@@ -862,7 +943,8 @@ function saveState() {
       turno: document.getElementById('turno').value,
       maquina: document.getElementById('maquina').value,
       stations,
-      lotOverrides
+      lotOverrides,
+      customInks
     }));
   } catch (_) {}
 }
@@ -895,6 +977,7 @@ function printSheet(mode) {
   if (mode === 'back') body.classList.add('print-only-back');
   const cleanup = () => {
     body.classList.remove('print-only-front', 'print-only-back');
+    document.title = PAGE_TITLE;
   };
   window.addEventListener('afterprint', cleanup, { once: true });
   window.print();
