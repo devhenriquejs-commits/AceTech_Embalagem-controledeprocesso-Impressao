@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AceTech_Embalagens_Planilha</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Tela de Entrada CMYK 5s -->
+  <div id="intro-overlay" class="intro-overlay no-print">
+    <canvas id="intro-canvas" class="intro-canvas"></canvas>
+    <div class="intro-scrim"></div>
+    <div class="intro-content">
+      <div class="intro-emblem">
+        <svg width="56" height="50" viewBox="0 0 36 32" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="acetechGoldStand" x1="0" y1="0" x2="36" y2="32" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFFFFF" />
+              <stop offset="52%" stop-color="#FDE68A" />
+              <stop offset="100%" stop-color="#D4AF37" />
+            </linearGradient>
+          </defs>
+          <path d="M18 2L33 29H24.5L18 17L11.5 29H3L18 2Z" fill="url(#acetechGoldStand)" />
+          <path d="M18 11.5L23 21H13L18 11.5Z" fill="#D4AF37" />
+        </svg>
+      </div>
+      <h1 class="intro-title">ACETECH <span>EMBALAGENS</span></h1>
+      <div class="intro-divider"></div>
+      <p class="intro-subtitle">Controle de Processo e Inspeção - Impressão</p>
+      <div class="intro-action">
+        <button type="button" id="intro-enter-btn" class="intro-enter-btn" onclick="enterApp()">ENTRAR</button>
+      </div>
+    </div>
+  </div>
+
+  <header class="toolbar no-print">
+    <div class="brand-lockup">
+      <svg width="26" height="24" viewBox="0 0 36 32" fill="none" aria-hidden="true">
+        <path d="M18 2L33 29H24.5L18 17L11.5 29H3L18 2Z" fill="currentColor" />
+        <path d="M18 11.5L23 21H13L18 11.5Z" fill="#1D4ED8" />
+      </svg>
+      <div>
+        <strong>ACETECH</strong>
+        <span>EMBALAGENS</span>
+      </div>
+    </div>
+    <div class="toolbar-actions">
+      <button type="button" class="btn btn-outline" onclick="applyCmyk('CROMIAS ANJO LM')">CMYK Anjo LM (1,3,5,7)</button>
+      <button type="button" class="btn btn-outline" onclick="applyCmyk('CROMIAS ANJO GL')">CMYK Anjo GL (1,3,5,7)</button>
+      <button type="button" class="btn btn-outline" onclick="applyCmyk('WIKOFF')">CMYK Wikoff (1,3,5,7)</button>
+      <button type="button" class="btn btn-outline" onclick="exportBackupJson()">Exportar Dados</button>
+      <button type="button" class="btn btn-outline" id="theme-btn" onclick="toggleDarkMode()">Modo Noturno</button>
+      <button type="button" class="btn btn-outline" onclick="clearAllSheet()">Nova Planilha</button>
+      <button type="button" class="btn" onclick="printSheet()">Imprimir</button>
+      <button type="button" class="btn btn-blue" onclick="savePdfSheet()">Salvar PDF</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <div class="sheets-stack">
+      <section class="sheet sheet-front">
+        <div class="sheet-head">
+          <div>
+            <div class="brand-kicker">AceTech Embalagens</div>
+            <h2>Planilha de Colorimetria e Controle de Tintas</h2>
+          </div>
+          <div id="head-summary" class="head-summary"></div>
+        </div>
+
+        <div class="grid-header">
+          <div>
+            <label for="cliente">Cliente</label>
+            <input id="cliente" placeholder="Nome do cliente" oninput="syncAll()" />
+          </div>
+          <div>
+            <label for="data">Data</label>
+            <input id="data" type="date" oninput="syncAll()" />
+          </div>
+          <div>
+            <label for="produto">Produto</label>
+            <input id="produto" placeholder="Descrição do produto" oninput="syncAll()" />
+          </div>
+          <div>
+            <label for="op">OP</label>
+            <input id="op" placeholder="Nº da OP" oninput="syncAll()" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="turno">Turno</label>
+            <select id="turno" onchange="syncAll()">
+              <option value="Turno 1">Turno 1</option>
+              <option value="Turno 2">Turno 2</option>
+              <option value="Turno 3">Turno 3</option>
+            </select>
+          </div>
+          <div>
+            <label for="maquina">Máquina</label>
+            <select id="maquina" onchange="syncAll()">
+              <option value="Comexi 02 Imp">Comexi 02 Imp</option>
+              <option value="Comexi 01 Grandes Formatos">Comexi 01 Grandes Formatos</option>
+            </select>
+          </div>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width:5%;text-align:center;">Est.</th>
+              <th style="width:15%;">Cor</th>
+              <th style="width:11%;">Fornecedor</th>
+              <th style="width:40%;">Tintas (e Lotes)</th>
+              <th style="width:9%;text-align:center;">Delta</th>
+              <th style="width:10%;text-align:center;">Viscosidade</th>
+              <th style="width:10%;text-align:center;">Secagem</th>
+              <th class="no-print" style="width:36px;text-align:center;">Limpar</th>
+            </tr>
+          </thead>
+          <tbody id="main-rows"></tbody>
+        </table>
+
+        <div class="section-subtitle">Registro de Alteração (Caso haja ajuste)</div>
+        <div class="grid-2">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:32px;text-align:center;">Est.</th>
+                <th>Cor</th>
+                <th style="width:20%;text-align:center;">Delta</th>
+                <th style="width:22%;text-align:center;">Viscosidade</th>
+                <th style="width:22%;text-align:center;">Secagem</th>
+              </tr>
+            </thead>
+            <tbody id="alt-left"></tbody>
+          </table>
+          <table>
+            <thead>
+              <tr>
+                <th style="width:32px;text-align:center;">Est.</th>
+                <th>Cor</th>
+                <th style="width:20%;text-align:center;">Delta</th>
+                <th style="width:22%;text-align:center;">Viscosidade</th>
+                <th style="width:22%;text-align:center;">Secagem</th>
+              </tr>
+            </thead>
+            <tbody id="alt-right"></tbody>
+          </table>
+        </div>
+
+        <div class="grid-2 timing-box">
+          <div class="timing-card">
+            <div class="timing-row">
+              <label for="acerto-min">Acerto de Cor — Tempo (min)</label>
+              <input id="acerto-min" type="number" min="0" placeholder="Ex: 20" oninput="saveState()" />
+            </div>
+            <div>
+              <label for="acerto-cores">Estações / Cores do Acerto</label>
+              <input id="acerto-cores" placeholder="Ex: Est. 01 Amarelo, Est. 03 Cyan" oninput="saveState()" />
+            </div>
+          </div>
+          <div class="timing-card">
+            <div class="timing-row-split">
+              <div>
+                <label for="ajuste-sn">Ajuste na Produção?</label>
+                <select id="ajuste-sn" onchange="saveState()">
+                  <option value="Não">Não</option>
+                  <option value="Sim">Sim</option>
+                </select>
+              </div>
+              <div>
+                <label for="ajuste-min">Tempo Ajuste (min)</label>
+                <input id="ajuste-min" type="number" min="0" placeholder="Ex: 10" oninput="saveState()" />
+              </div>
+            </div>
+            <div>
+              <label for="ajuste-cores">Estações / Cores do Ajuste</label>
+              <input id="ajuste-cores" placeholder="Ex: Est. 02 Branco, Est. 05 Magenta" oninput="saveState()" />
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-grid">
+          <div>
+            <label for="colorista">Colorista Responsável</label>
+            <input id="colorista" placeholder="Nome do colorista" oninput="saveState()" />
+          </div>
+          <div>
+            <label for="obs">Observações Técnicas</label>
+            <input id="obs" placeholder="Anilox, substrato, solvente ou observações" oninput="saveState()" />
+          </div>
+          <div class="sign-box">
+            <div class="sign-line"></div>
+            <span>Visto / Conferência de Produção</span>
+          </div>
+        </div>
+
+        <div class="credit-bar no-print">
+          <span>AceTech Embalagens</span>
+          <span>Planilha desenvolvida por Henrique Pereira Lima</span>
+        </div>
+      </section>
+
+      <section class="sheet sheet-back">
+        <table class="verso-table">
+          <tr>
+            <td style="width:24%;padding:4px 6px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong>ACETECH EMBALAGENS</strong>
+                <span style="font-size:10px;">O.P.: <strong id="v-op">________</strong></span>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-top:4px;font-size:8px;font-weight:700;">
+                <span id="v-maq-gf">[ ] COMEXI GRANDES FORMATOS</span>
+                <span id="v-maq-02">[ ] COMEXI 02 IMP</span>
+              </div>
+            </td>
+            <td style="width:50%;padding:0;vertical-align:top;">
+              <div class="verso-title">CONTROLE DE PROCESSO E INSPEÇÃO — IMPRESSÃO</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;">
+                <div style="padding:3px 6px;border-right:1px solid #334155;">
+                  <div style="font-size:8px;font-weight:700;">CLIENTE:</div>
+                  <div id="v-cliente" style="font-size:10px;font-weight:700;word-break:break-word;min-height:14px;"></div>
+                </div>
+                <div style="padding:3px 6px;">
+                  <div style="font-size:8px;font-weight:700;">ITEM / PRODUTO:</div>
+                  <div id="v-produto" style="font-size:10px;font-weight:600;word-break:break-word;min-height:14px;"></div>
+                </div>
+              </div>
+            </td>
+            <td style="width:26%;padding:4px 6px;">
+              <label for="v-operador">Operador</label>
+              <input id="v-operador" placeholder="Nome do operador" oninput="saveState()" />
+            </td>
+          </tr>
+        </table>
+
+        <div class="verso-process-grid">
+          <table>
+            <thead>
+              <tr>
+                <th rowspan="2" style="width:7%;text-align:center;">EST</th>
+                <th rowspan="2" style="width:19%;">Cor</th>
+                <th rowspan="2" style="width:13%;">Anilox</th>
+                <th rowspan="2" style="width:13%;">Dupla Face</th>
+                <th rowspan="2" style="width:14%;text-align:center;">Densidade Delta E</th>
+                <th colspan="2" style="width:34%;text-align:center;">
+                  Impressão:
+                  <button type="button" class="inline-check-btn" id="btn-imp-int" onclick="toggleImpressao('INTERNA')">[ ] Interna</button>
+                  <button type="button" class="inline-check-btn" id="btn-imp-ext" onclick="toggleImpressao('EXTERNA')">[ ] Externa</button>
+                </th>
+              </tr>
+              <tr>
+                <th style="text-align:center;">Viscosidade</th>
+                <th style="text-align:center;">Secagem</th>
+              </tr>
+            </thead>
+            <tbody id="verso-process-rows"></tbody>
+          </table>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Temperatura</th>
+                <th>Valor Encontrado</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Tambor Central</td><td><input id="t-tambor" oninput="saveState()" /></td></tr>
+              <tr><td>Entre Cores</td><td><input id="t-cores" oninput="saveState()" /></td></tr>
+              <tr><td>Final</td><td><input id="t-final" oninput="saveState()" /></td></tr>
+              <tr><td>Calandra</td><td><input id="t-calandra" oninput="saveState()" /></td></tr>
+              <tr><td>Veloc. Trabalho</td><td><input id="t-veloc" oninput="saveState()" /></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="verso-mid-bar">
+          <div><strong>CAMISA UTILIZADA:</strong> <input id="v-camisa" style="width:65%;display:inline-block;" oninput="saveState()" /></div>
+          <div>
+            <strong>FOI UTILIZADO RECURSO:</strong>
+            <button type="button" class="inline-check-btn" id="btn-rec-sim" onclick="toggleRecurso('SIM')">[ ] SIM</button>
+            &nbsp;&nbsp;
+            <button type="button" class="inline-check-btn" id="btn-rec-nao" onclick="toggleRecurso('NAO')">[ ] NÃO</button>
+          </div>
+        </div>
+
+        <table class="verso-inspection">
+          <colgroup>
+            <col style="width:2.5%;" />
+            <col style="width:15.5%;" />
+            <col style="width:7%;" />
+            <col style="width:7%;" />
+            <col style="width:8.5%;" />
+            <col style="width:8.5%;" />
+            <col style="width:8.5%;" />
+            <col style="width:8.5%;" />
+            <col style="width:8.5%;" />
+            <col style="width:8.5%;" />
+            <col style="width:8.5%;" />
+            <col style="width:8.5%;" />
+          </colgroup>
+          <thead id="verso-inspection-head"></thead>
+          <tbody id="verso-inspection-rows"></tbody>
+        </table>
+
+        <div class="credit-bar no-print">
+          <span>AceTech Embalagens</span>
+          <span>Planilha desenvolvida por Henrique Pereira Lima</span>
+        </div>
+      </section>
+    </div>
+
+    <aside class="panel no-print">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Seletor de Tintas e Lotes</div>
+          <p class="panel-desc">Escolha a estação e clique nas tintas.</p>
+        </div>
+        <button type="button" class="btn btn-outline" id="edit-lots-btn" onclick="toggleLotEditMode()">Alterar Lotes</button>
+      </div>
+      <div id="lot-bulk-bar" class="lot-bulk-bar" style="display:none;"></div>
+      <div class="quick-print-box">
+        <div class="quick-print-label">Impressão Rápida (Página Única)</div>
+        <div class="quick-print-grid">
+          <button type="button" class="btn btn-outline" onclick="printSheet('front')">Imprimir Frente</button>
+          <button type="button" class="btn btn-outline" onclick="printSheet('back')">Imprimir Verso</button>
+        </div>
+      </div>
+      <div class="st-grid" id="station-buttons"></div>
+      <input id="ink-search" placeholder="Buscar tinta, categoria, fornecedor ou lote..." oninput="renderCatalog()" />
+      <div id="cat-filters" class="cat-filter-grid"></div>
+      <div id="cat-count" class="cat-count"></div>
+      <div class="ink-grid" id="ink-catalog"></div>
+    </aside>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
