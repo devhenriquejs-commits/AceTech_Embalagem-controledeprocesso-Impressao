@@ -903,11 +903,16 @@ function updateLotEditUI() {
 }
 
 let currentCodeTab = 'html';
-function buildFullStandaloneScriptSource() {
+async function buildFullStandaloneScriptSource() {
   const updatedCatalogText = JSON.stringify(getCatalog(), null, 2);
-  const src = document.documentElement.dataset.scriptSource || '';
-  if (src) return src;
-  return 'const BASE_CATALOG = ' + updatedCatalogText + ';\n// Dica: mantenha uma copia de script.js atualizada com este BASE_CATALOG.';
+  try {
+    const res = await fetch('script.js');
+    if (res.ok) {
+      const text = await res.text();
+      return text.replace(/const BASE_CATALOG = [[sS]*?];/, 'const BASE_CATALOG = ' + updatedCatalogText + ';');
+    }
+  } catch (_) {}
+  return 'const BASE_CATALOG = ' + updatedCatalogText + ';';
 }
 
 function openCodeModal() {
@@ -917,7 +922,7 @@ function openCodeModal() {
 function closeCodeModal() {
   document.getElementById('code-modal').style.display = 'none';
 }
-function switchCodeTab(tab) {
+async function switchCodeTab(tab) {
   currentCodeTab = tab;
   ['html', 'js', 'css'].forEach((t) => {
     const el = document.getElementById('tab-' + t);
@@ -927,9 +932,22 @@ function switchCodeTab(tab) {
     }
   });
   const ta = document.getElementById('code-modal-textarea');
-  if (tab === 'html') ta.value = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-  if (tab === 'js') ta.value = buildFullStandaloneScriptSource();
+  if (tab === 'html') {
+    try {
+      const res = await fetch('index.html');
+      if (res.ok) { ta.value = await res.text(); return; }
+    } catch (_) {}
+    ta.value = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  }
+  if (tab === 'js') {
+    ta.value = 'Carregando script.js atualizado...';
+    ta.value = await buildFullStandaloneScriptSource();
+  }
   if (tab === 'css') {
+    try {
+      const res = await fetch('style.css');
+      if (res.ok) { ta.value = await res.text(); return; }
+    } catch (_) {}
     ta.value = Array.from(document.styleSheets)
       .map((s) => { try { return Array.from(s.cssRules || []).map((r) => r.cssText).join('\n'); } catch (_) { return ''; } })
       .filter(Boolean)
