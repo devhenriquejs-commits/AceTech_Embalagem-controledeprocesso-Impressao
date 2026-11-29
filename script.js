@@ -4,7 +4,7 @@ const REPORT_RECIPIENT = 'devhenrique.js@gmail.com';
 const REPORT_SUBJECT = 'ALTERAÇÃO NOS LOTES DE TINTAS - CONTROLE DE PROCESSO ACETECH IMPRESÃO';
 
 // *** PARTE NOVA - COLA SEU LINK DO APPS SCRIPT AQUI DEPOIS ***
-const APPS_SCRIPT_URL = 'COLE_AQUI_SEU_LINK_DO_APPS_SCRIPT';
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyOHYLsnsXLtG-L2OWMGI2WDQNOcJJKc8S2IuQRSTr3rxcJ5MX-wupLU846lSmI79ustw/exec';
 
 let operatorEmail = localStorage.getItem('acetech_operator_email') || '';
 
