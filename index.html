@@ -6,6 +6,7 @@
   <title>ACETECH EMBALAGENS — Controle de Processo e Inspeção - Impressão</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2036%2032%22%20fill%3D%22none%22%3E%3Crect%20width%3D%2236%22%20height%3D%2232%22%20rx%3D%226%22%20fill%3D%22%230F172A%22%2F%3E%3Cpath%20d%3D%22M18%204L31%2027H23.6L18%2016.5L12.4%2027H5L18%204Z%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M18%2012L22.5%2020.5H13.5L18%2012Z%22%20fill%3D%22%231D4ED8%22%2F%3E%3C%2Fsvg%3E" />
   <link rel="stylesheet" href="style.css" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
   <!-- Tela de Entrada CMYK 5s -->
@@ -51,7 +52,7 @@
       <button type="button" class="btn btn-outline" onclick="applyCmyk('CROMIAS ANJO GL')">CMYK Anjo GL (1,3,5,7)</button>
       <button type="button" class="btn btn-outline" onclick="applyCmyk('WIKOFF')">CMYK Wikoff (1,3,5,7)</button>
       <button type="button" class="btn btn-outline" onclick="exportBackupJson()">Exportar Dados</button>
-      <button type="button" class="btn btn-outline" onclick="openCodeModal()">Copiar Códigos (HTML/JS/CSS)</button>
+      <button type="button" class="btn btn-outline" onclick="openCodeModal()">Copiar Códigos</button>
       <button type="button" class="btn btn-outline" id="theme-btn" onclick="toggleDarkMode()">Modo Noturno</button>
       <button type="button" class="btn btn-outline" onclick="clearAllSheet()">Nova Planilha</button>
       <button type="button" class="btn" onclick="printSheet()">Imprimir</button>
@@ -320,12 +321,18 @@
           <p class="panel-desc">Escolha a estação e clique nas tintas.</p>
         </div>
         <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;">
-          <button type="button" class="btn btn-outline" id="add-ink-btn" onclick="toggleAddInkForm()">+ Tinta</button>
+          <button type="button" class="btn btn-outline" id="add-ink-btn" onclick="toggleAddInkForm()">+ Nova Tinta</button>
           <button type="button" class="btn btn-outline" id="edit-lots-btn" onclick="toggleLotEditMode()">Alterar Lotes</button>
         </div>
       </div>
+
+      <!-- Conexão obrigatória com Gmail para alterar lotes ou adicionar novas tintas -->
+      <div id="gmail-box" class="gmail-box"></div>
+      <div id="report-success-banner" class="report-banner" style="display:none;"></div>
+
       <div id="lot-bulk-bar" class="lot-bulk-bar" style="display:none;"></div>
       <div id="add-ink-bar" class="lot-bulk-bar" style="display:none;"></div>
+
       <div class="quick-print-box">
         <div class="quick-print-label">Impressão Rápida (Página Única)</div>
         <div class="quick-print-grid">
@@ -341,6 +348,22 @@
     </aside>
   </main>
 
+  <!-- Modal de Confirmação antes de enviar relatório via Gmail -->
+  <div id="lot-confirm-modal" class="code-modal-backdrop no-print" style="display:none;">
+    <div class="code-modal-card" style="max-width:560px;">
+      <div class="code-modal-head">
+        <strong>Confirmar Envio de Relatório via Gmail</strong>
+        <button type="button" class="btn btn-outline" onclick="closeLotConfirmModal()">Fechar</button>
+      </div>
+      <div id="lot-confirm-details" class="lot-confirm-details"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;border-top:1px solid #e2e8f0;padding-top:10px;">
+        <button type="button" class="btn btn-outline" onclick="closeLotConfirmModal()">Cancelar</button>
+        <button type="button" class="btn btn-blue" id="confirm-send-gmail-btn" onclick="confirmAndSendGmail()">Confirmar e Enviar para devhenrique.js@gmail.com</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal para copiar HTML, Script e Style atualizados -->
   <div id="code-modal" class="code-modal-backdrop no-print" style="display:none;">
     <div class="code-modal-card">
       <div class="code-modal-head">
@@ -351,7 +374,7 @@
         <button type="button" class="btn btn-blue" id="tab-html" onclick="switchCodeTab('html')">index.html</button>
         <button type="button" class="btn btn-outline" id="tab-js" onclick="switchCodeTab('js')">script.js</button>
         <button type="button" class="btn btn-outline" id="tab-css" onclick="switchCodeTab('css')">style.css</button>
-        <button type="button" class="btn" id="copy-code-btn" onclick="copyCurrentCode()" style="margin-left:auto;">Copiar Código</button>
+        <button type="button" class="btn btn-blue" id="copy-code-btn" onclick="copyCurrentCode()" style="margin-left:auto;">Copiar Aba Atual</button>
       </div>
       <textarea id="code-modal-textarea" class="code-modal-textarea" readonly></textarea>
     </div>
