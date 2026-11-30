@@ -165,8 +165,6 @@ body.dark .quick-print-label { color: #cbd5e1; }
 .code-modal-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(2,6,23,0.72); display: flex; align-items: center; justify-content: center; padding: 16px; }
 .code-modal-card { width: min(920px, 100%); background: #fff; color: #0f172a; border-radius: 8px; border: 1px solid #cbd5e1; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
 .code-modal-head { display: flex; justify-content: space-between; align-items: center; }
-.code-modal-tabs { display: flex; gap: 6px; align-items: center; }
-.code-modal-textarea { width: 100%; height: 420px; font-family: monospace; font-size: 11px; padding: 10px; border: 1px solid #cbd5e1; border-radius: 4px; background: #0f172a; color: #f8fafc; resize: vertical; }
 
 @media (max-width: 1024px) { .layout { grid-template-columns: 1fr; } }
 
@@ -439,3 +437,52 @@ body.dark .quick-print-label { color: #cbd5e1; }
   .print-free-filled { display: block; text-align: center; font-size: 9.5px; font-weight: 600; color: #374151; }
   .print-free-empty { height: 14px; }
 }
+
+/* MODO DE EXPORTAÇÃO DIRETA DE PDF SALVO (A4 PAISAGEM 297mm x 210mm) */
+body.pdf-export-mode { background: #ffffff !important; margin: 0 !important; padding: 0 !important; }
+body.pdf-export-mode .no-print,
+body.pdf-export-mode .credit-bar { display: none !important; }
+body.pdf-export-mode .print-only,
+body.pdf-export-mode .sec-print { display: block !important; }
+body.pdf-export-mode .print-page-front {
+  width: 297mm !important; height: 210mm !important; padding: 5mm !important;
+  box-sizing: border-box !important; background: #ffffff !important;
+}
+body.pdf-export-mode .print-page-back {
+  width: 297mm !important; height: 210mm !important; padding: 5mm 5mm 8mm 5mm !important;
+  box-sizing: border-box !important; background: #ffffff !important;
+}
+body.pdf-export-mode .sheet-front {
+  width: 287mm !important; height: 200mm !important; padding: 3mm 3.5mm 2.5mm 3.5mm !important;
+  box-sizing: border-box !important; overflow: hidden !important; border: 1px solid #6b7280 !important;
+  display: flex !important; flex-direction: column !important; justify-content: space-between !important; gap: 4px !important;
+}
+body.pdf-export-mode .sheet-front .front-ink-table th {
+  background: #f8fafc !important; color: #374151 !important; border: 1px solid #6b7280 !important;
+  font-size: 7.8px !important; padding: 2.5px 2px !important; text-align: center !important;
+}
+body.pdf-export-mode .sheet-front .front-ink-table td {
+  border: 1px solid #6b7280 !important; color: #374151 !important; font-size: 10px !important; padding: 2px 3px !important; height: 24px !important;
+}
+body.pdf-export-mode .sheet-back {
+  width: 287mm !important; height: 197mm !important; padding: 2mm 2.5mm !important;
+  box-sizing: border-box !important; overflow: hidden !important; border: 1px solid #6b7280 !important;
+  display: flex !important; flex-direction: column !important; justify-content: flex-start !important; gap: 2px !important;
+}
+body.pdf-export-mode .sheet-back .verso-process-table th,
+body.pdf-export-mode .sheet-back .verso-inspection th {
+  background: #f8fafc !important; color: #374151 !important; border: 1px solid #6b7280 !important;
+}
+body.pdf-export-mode .sheet-back .verso-process-table td { height: 20px !important; border: 1px solid #6b7280 !important; }
+body.pdf-export-mode .sheet-back .verso-inspection td { height: 19px !important; border: 1px solid #6b7280 !important; }
+body.pdf-export-mode .sheet-back .verso-inspection tr.subband-row td { height: 12px !important; padding: 0 !important; }
+body.pdf-export-mode .sheet-back .verso-aprovacao tr.aprovacao-sign-row td,
+body.pdf-export-mode .sheet-back .aprovacao-sign-cell { height: 24px !important; }
+body.pdf-export-mode .pdf-text-span { display: inline-block; width: 100%; font-size: inherit; font-weight: inherit; color: #374151; }
+body.pdf-export-mode .print-pair-empty { display: grid; grid-template-columns: 1fr 1fr; width: 100%; height: 18px; align-items: center; }
+body.pdf-export-mode .print-pair-empty span:first-child { border-right: 1px solid #9ca3af; height: 100%; }
+body.pdf-export-mode .print-filled-val { display: block; text-align: center; font-weight: 700; font-size: 9px; }
+body.pdf-export-mode .print-filled-ok { color: #15803d; }
+body.pdf-export-mode .print-filled-nok { color: #b91c1c; }
+body.pdf-export-mode .print-filled-blue { color: #1e40af; }
+body.pdf-export-mode .print-free-filled { display: block; text-align: center; font-size: 9.5px; font-weight: 600; color: #374151; }
