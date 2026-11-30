@@ -187,9 +187,9 @@ body.dark .quick-print-label { color: #cbd5e1; }
 
   /* FRENTE (INTOCADAS CORES E TAMANHOS) */
   .sheet-front {
-    width: 287mm !important; height: 199mm !important;
+    width: 287mm !important; height: 200mm !important;
     margin: 0 !important; padding: 4mm 4mm 3mm 4mm !important;
-    box-sizing: border-box !important; overflow: hidden !important;
+    box-sizing: border-box !important; overflow: visible !important;
     display: flex !important; flex-direction: column !important; gap: 6px !important;
   }
   .sheet-front .sheet-head h2 { font-size: 16px !important; }
