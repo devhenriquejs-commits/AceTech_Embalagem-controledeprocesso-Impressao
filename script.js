@@ -2,12 +2,8 @@
 const PAGE_TITLE = 'ACETECH EMBALAGENS — Controle de Processo e Inspeção - Impressão';
 const REPORT_RECIPIENT = 'devhenrique.js@gmail.com';
 const REPORT_SUBJECT = 'ALTERAÇÃO NOS LOTES DE TINTAS - CONTROLE DE PROCESSO ACETECH IMPRESÃO';
-
-// *** PARTE NOVA - COLA SEU LINK DO APPS SCRIPT AQUI DEPOIS ***
 const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyOHYLsnsXLtG-L2OWMGI2WDQNOcJJKc8S2IuQRSTr3rxcJ5MX-wupLU846lSmI79ustw/exec';
-
 let operatorEmail = localStorage.getItem('acetech_operator_email') || '';
-
 const BASE_CATALOG = [
   { "id": "lm-am-bz", "category": "COR ANJO LM", "name": "AM-BZ", "lot": "200941-05", "supplier": "Anjo LM", "swatchHex": "#FACC15" },
   { "id": "lm-az-ft", "category": "COR ANJO LM", "name": "AZ-FT", "lot": "201267-04", "supplier": "Anjo LM", "swatchHex": "#1D4ED8" },
@@ -46,7 +42,6 @@ const BASE_CATALOG = [
   { "id": "wk-branco", "category": "WIKOFF", "name": "Branco", "lot": "75941-26", "supplier": "Wikoff", "swatchHex": "#F8FAFC" },
   { "id": "wk-verniz", "category": "WIKOFF", "name": "Verniz", "lot": "75791-26", "supplier": "Wikoff", "swatchHex": "#CBD5E1" }
 ];
-
 const DRYING_OPTIONS = ["1s","2s","3s","4s","5s","6s","7s","8s","9s","10s","11s","12s","13s","14s","15s","16s","17s","18s","19s","20s","21s","22s","23s","24s","25s","26s","27s","28s","29s","30s","31s","32s","33s","34s","35s","36s","37s","38s","39s","40s","41s","42s","43s","44s","45s","46s","47s","48s","49s","50s","51s","52s","53s","54s","55s","56s","57s","58s","59s","1 min","1 min 05s","1 min 10s","1 min 15s","1 min 20s","1 min 25s","1 min 30s","1 min 35s","1 min 40s","1 min 45s","1 min 50s","1 min 55s","2 min","2 min 05s","2 min 10s","2 min 15s","2 min 20s","2 min 25s","2 min 30s","2 min 35s","2 min 40s","2 min 45s","2 min 50s","2 min 55s","3 min","3 min 05s","3 min 10s","3 min 15s","3 min 20s","3 min 25s","3 min 30s","3 min 35s","3 min 40s","3 min 45s","3 min 50s","3 min 55s","4 min"];
 const BOB_COLUMNS = [{"key":"novo","title":"NOVO - GMG/AMOSTRA","subtitle":"REPETIÇÃO - CARTELA","footerLabel":"Líder/Operador"},{"key":"bob1","title":"BOB 1","subtitle":"","footerLabel":"Operador"},{"key":"bob2","title":"BOB 2","subtitle":"","footerLabel":"Operador"},{"key":"bob3","title":"BOB 3","subtitle":"","footerLabel":"Operador"},{"key":"bob4","title":"BOB 4","subtitle":"","footerLabel":"Operador"},{"key":"bob5","title":"BOB 5","subtitle":"","footerLabel":"Operador"},{"key":"bob6","title":"BOB 6","subtitle":"","footerLabel":"Operador"},{"key":"bob7","title":"BOB 7","subtitle":"","footerLabel":"Operador"}];
 const INSPECTION_ROWS = [
@@ -64,8 +59,6 @@ const INSPECTION_ROWS = [
   { "key": "teste_adesao", "num": "11", "item": "Teste de Adesão Imp. Externa", "method": "Fita 3M", "frequency": "Todas as bobinas", "type": "pair", "pairOptions": ["OK","NOK"] },
   { "key": "teste_atrito", "num": "12", "item": "Teste de Atrito", "method": "Dorso unha", "frequency": "Todas as bobinas", "type": "pair", "pairOptions": ["OK","NOK"] }
 ];
-
-// --- Tela de Entrada ---
 (function initIntro() {
   const overlay = document.getElementById('intro-overlay');
   if (!overlay) return;
@@ -88,10 +81,8 @@ const INSPECTION_ROWS = [
   } loop();
 })();
 function enterApp() { try { sessionStorage.setItem('acetech_intro_seen','true'); } catch(_){} const o=document.getElementById('intro-overlay'); if(o){ o.style.display='none'; o.style.pointerEvents='none'; } }
-
 document.addEventListener('contextmenu', (e) => { const tag=e.target&&e.target.tagName; if(!['INPUT','TEXTAREA','SELECT'].includes(tag)) e.preventDefault(); });
 document.addEventListener('keydown', (e) => { const tag=e.target&&e.target.tagName; const editable=['INPUT','TEXTAREA','SELECT'].includes(tag); if(e.key==='F12' || ((e.ctrlKey||e.metaKey)&&e.shiftKey&&['I','J','C','K'].includes(e.key.toUpperCase())) || ((e.ctrlKey||e.metaKey)&&['u','s'].includes(e.key.toLowerCase())) || ((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='c'&&!editable)) e.preventDefault(); });
-
 let activeStation = 1;
 let selectedCategory = 'TODAS';
 let lotEditMode = false;
@@ -107,11 +98,9 @@ let recursoUtilizado = '';
 const bobHoras = {}; const bobDatas = {}; const inspectionValues = {};
 const CATEGORY_FILTERS = [{key:'TODAS',label:'Todas'},{key:'COR ANJO LM',label:'Anjo LM'},{key:'COR ANJO GL',label:'Anjo GL'},{key:'CROMIAS ANJO LM',label:'Cromia LM'},{key:'CROMIAS ANJO GL',label:'Cromia GL'},{key:'WIKOFF',label:'Wikoff'},{key:'INX',label:'INX'}];
 function getCatalog() { return [...BASE_CATALOG, ...customInks].map((item) => ({ ...item, lot: lotOverrides[item.id] !== undefined ? lotOverrides[item.id] : item.lot })); }
-const stations = Array.from({length:8}, (_,i) => ({ n:i+1, cor:'', fornecedor:'', inks:[], delta:'', visc:'', sec:'', altDelta:'', altVisc:'', altSec:'', anilox:'', duplaFace:'' }));
+const stations = Array.from({length:8}, (_,i) => ({ n:i+1, cor:'', fornecedor:'', inks:[], delta:'', visc:'', sec:'', anilox:'', duplaFace:'' }));
 document.getElementById('data').value = new Date().toISOString().slice(0,10);
 function getPdfTitle() { const clean=(s)=>(s||'').trim().replace(/[\\/:*?"<>|]/g,'-').replace(/\s+/g,'_'); const dt=(document.getElementById('data').value||'').split('-').reverse().join('-'); const parts=[clean(document.getElementById('cliente').value),clean(document.getElementById('produto').value),dt].filter(Boolean); return parts.length?parts.join('_'):'AceTech_Embalagens_Planilha'; }
-
-// --- NOVO: SEM GOOGLE CLOUD, SÓ E-MAIL DO OPERADOR ---
 function renderGmailBox() {
   const box = document.getElementById('gmail-box'); if(!box) return;
   box.innerHTML =
@@ -129,8 +118,6 @@ function disconnectGmail(){}
 function encodeBase64Utf8(str){ const bytes=new TextEncoder().encode(str); let binary=''; for(let i=0;i<bytes.length;i++) binary+=String.fromCharCode(bytes[i]); return btoa(binary); }
 function toggleImpressao(tipo){ impressaoTipo=impressaoTipo===tipo?'':tipo; document.getElementById('btn-imp-int').textContent=(impressaoTipo==='INTERNA'?'[X] ':'[ ] ')+'Interna'; document.getElementById('btn-imp-ext').textContent=(impressaoTipo==='EXTERNA'?'[X] ':'[ ] ')+'Externa'; saveState(); }
 function toggleRecurso(val){ recursoUtilizado=recursoUtilizado===val?'':val; document.getElementById('btn-rec-sim').textContent=(recursoUtilizado==='SIM'?'[X] ':'[ ] ')+'SIM'; document.getElementById('btn-rec-nao').textContent=(recursoUtilizado==='NAO'?'[X] ':'[ ] ')+'NÃO'; saveState(); }
-
-// --- ALTERAR LOTES: EDITA TUDO, SALVA 1 VEZ SÓ ---
 function toggleLotEditMode() {
   if (!lotEditMode) {
     if (!requireGmailConnected()) return;
@@ -147,7 +134,6 @@ function toggleLotEditMode() {
   renderCatalog();
 }
 function cancelLotEditMode() { lotEditMode = false; draftLots = {}; updateLotEditUI(); renderCatalog(); }
-
 function saveAllLotEdits() {
   if (!requireGmailConnected()) return;
   const catalog = getCatalog();
@@ -161,7 +147,6 @@ function saveAllLotEdits() {
   pendingNewInkObj = null;
   openLotConfirmModal(changes);
 }
-
 function toggleAddInkForm() {
   if (!addInkMode && !requireGmailConnected()) return;
   addInkMode = !addInkMode;
@@ -189,7 +174,6 @@ function saveNewInk() {
   pendingNewInkObj = newItem;
   openLotConfirmModal([{ id: newItem.id, name, category, supplier, oldLot: '', newLot: lot, isNew: true }]);
 }
-
 function openLotConfirmModal(changes) {
   pendingReportChanges = changes;
   const nowStr = new Date().toLocaleString('pt-BR');
@@ -212,8 +196,6 @@ function openLotConfirmModal(changes) {
   document.getElementById('lot-confirm-modal').style.display = 'flex';
 }
 function closeLotConfirmModal() { document.getElementById('lot-confirm-modal').style.display = 'none'; pendingReportChanges = null; pendingNewInkObj = null; }
-
-// --- ENVIA 1 E-MAIL SÓ COM TUDO + SALVA NO COMPUTADOR ---
 async function confirmAndSendGmail() {
   if (!pendingReportChanges) return;
   const btn = document.getElementById('confirm-send-gmail-btn');
@@ -222,7 +204,6 @@ async function confirmAndSendGmail() {
   if (errEl) errEl.style.display = 'none';
   const nowStr = new Date().toLocaleString('pt-BR');
   try {
-    // 1. Salva na hora no computador
     if (pendingNewInkObj) {
       customInks.push(pendingNewInkObj);
       localStorage.setItem('acetech_custom_inks_v1', JSON.stringify(customInks));
@@ -233,7 +214,6 @@ async function confirmAndSendGmail() {
       stations.forEach((st) => st.inks.forEach((ink) => { if (lotOverrides[ink.id] !== undefined) ink.lot = lotOverrides[ink.id]; }));
       lotEditMode = false; draftLots = {}; updateLotEditUI();
     }
-    // 2. Manda 1 e-mail só via Apps Script
     if (APPS_SCRIPT_URL && APPS_SCRIPT_URL.startsWith('http')) {
       await fetch(APPS_SCRIPT_URL, {
         method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' },
@@ -251,7 +231,6 @@ async function confirmAndSendGmail() {
     if (errEl) { errEl.textContent = 'Salvo no computador, mas o e-mail falhou. Verifique o link do Apps Script.'; errEl.style.display = 'block'; }
   } finally { btn.disabled = false; btn.textContent = 'Confirmar e Enviar para devhenrique.js@gmail.com'; }
 }
-
 function updateLotEditUI() {
   const btn = document.getElementById('edit-lots-btn');
   const bar = document.getElementById('lot-bulk-bar');
@@ -263,7 +242,6 @@ function updateLotEditUI() {
       '<div style="display:flex;gap:6px;margin-top:6px;"><button type="button" class="btn btn-outline" style="flex:1;" onclick="cancelLotEditMode()">Cancelar</button><button type="button" class="btn btn-blue" style="flex:1;" onclick="saveAllLotEdits()">Salvar Lotes</button></div>';
   } else { bar.style.display = 'none'; }
 }
-
 let currentCodeTab = 'html';
 async function buildFullStandaloneScriptSource() {
   const updatedCatalogText = JSON.stringify(getCatalog(), null, 2);
@@ -281,7 +259,6 @@ async function switchCodeTab(tab) {
   if (tab === 'css') { try { const res = await fetch('style.css'); if (res.ok) { ta.value = await res.text(); return; } } catch (_) {} ta.value = Array.from(document.styleSheets).map((s) => { try { return Array.from(s.cssRules || []).map((r) => r.cssText).join('\n'); } catch (_) { return ''; } }).filter(Boolean).join('\n'); }
 }
 function copyCurrentCode() { const ta = document.getElementById('code-modal-textarea'); navigator.clipboard.writeText(ta.value || ''); }
-
 function syncAll() {
   const maq = document.getElementById('maquina').value;
   const op = document.getElementById('op').value || '________';
@@ -313,7 +290,7 @@ function pickInk(id) {
   renderAll();
 }
 function removeInk(sIdx, iIdx, e) { if (e) e.stopPropagation(); const st = stations[sIdx]; st.inks.splice(iIdx, 1); st.fornecedor = [...new Set(st.inks.map((x) => x.supplier))].join(' / '); renderAll(); }
-function clearStation(sIdx, e) { if (e) e.stopPropagation(); stations[sIdx] = { n: sIdx + 1, cor: '', fornecedor: '', inks: [], delta: '', visc: '', sec: '', altDelta: '', altVisc: '', altSec: '', anilox: '', duplaFace: '' }; renderAll(); }
+function clearStation(sIdx, e) { if (e) e.stopPropagation(); stations[sIdx] = { n: sIdx + 1, cor: '', fornecedor: '', inks: [], delta: '', visc: '', sec: '', anilox: '', duplaFace: '' }; renderAll(); }
 function applyCmyk(preset) {
   const map = preset === 'WIKOFF' ? { 1: ['Amarelo', 'AM CROMIA'], 3: ['Cyan', 'CYAN'], 5: ['Magenta', 'MG'], 7: ['Preto', 'PT'] } : { 1: ['Amarelo', 'AM'], 3: ['Cyan', 'CYAN'], 5: ['Magenta', 'MAG'], 7: ['Preto', 'PRETO'] };
   const catalog = getCatalog();
@@ -371,8 +348,6 @@ function renderAll() {
     const opts = '<option value="">Selecionar</option>' + DRYING_OPTIONS.map((o) => '<option value="' + o + '"' + (o === s.sec ? ' selected' : '') + '>' + o + '</option>').join('');
     return '<tr class="' + (s.n === activeStation ? 'active-row' : '') + '" onclick="setActive(' + s.n + ',event)"><td style="text-align:center;font-weight:700;">0' + s.n + '</td><td><input value="' + s.cor + '" oninput="stations[' + idx + '].cor=this.value;syncAll()" /></td><td><input value="' + s.fornecedor + '" oninput="stations[' + idx + '].fornecedor=this.value;saveState()" /></td><td>' + chips + '</td><td><input style="text-align:center;" value="' + s.delta + '" oninput="stations[' + idx + '].delta=this.value;syncAll()" /></td><td><input style="text-align:center;" value="' + s.visc + '" oninput="stations[' + idx + '].visc=this.value;syncAll()" /></td><td><select class="no-print" onchange="stations[' + idx + '].sec=this.value;syncAll()">' + opts + '</select><div class="sec-print">' + s.sec + '</div></td><td class="no-print" style="text-align:center;"><button type="button" onclick="clearStation(' + idx + ',event)">×</button></td></tr>';
   }).join('');
-  const renderAlt = (list, elId) => { document.getElementById(elId).innerHTML = list.map((s) => { const idx = s.n - 1; return '<tr><td style="text-align:center;font-weight:700;">0' + s.n + '</td><td>' + (s.cor || '—') + '</td><td><input style="text-align:center;" value="' + s.altDelta + '" oninput="stations[' + idx + '].altDelta=this.value;saveState()" /></td><td><input style="text-align:center;" value="' + s.altVisc + '" oninput="stations[' + idx + '].altVisc=this.value;saveState()" /></td><td><input style="text-align:center;" value="' + s.altSec + '" oninput="stations[' + idx + '].altSec=this.value;saveState()" /></td></tr>'; }).join(''); };
-  renderAlt(stations.slice(0, 4), 'alt-left'); renderAlt(stations.slice(4, 8), 'alt-right');
   renderCatalog(); syncAll();
 }
 function setCategoryFilter(catKey) { selectedCategory = catKey; renderCatalog(); }
@@ -396,7 +371,7 @@ function renderCatalog() {
 function saveState() { try { localStorage.setItem('acetech_standalone_v1', JSON.stringify({ cliente: document.getElementById('cliente').value, data: document.getElementById('data').value, produto: document.getElementById('produto').value, op: document.getElementById('op').value, turno: document.getElementById('turno').value, maquina: document.getElementById('maquina').value, stations, lotOverrides, customInks })); } catch (_) {} }
 function exportBackupJson() { saveState(); const blob = new Blob([localStorage.getItem('acetech_standalone_v1') || '{}'], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Backup_' + getPdfTitle() + '.json'; a.click(); }
 function toggleDarkMode() { document.body.classList.toggle('dark'); document.getElementById('theme-btn').textContent = document.body.classList.contains('dark') ? 'Modo Claro' : 'Modo Noturno'; }
-function clearAllSheet() { stations.forEach((s, i) => Object.assign(s, { n: i + 1, cor: '', fornecedor: '', inks: [], delta: '', visc: '', sec: '', altDelta: '', altVisc: '', altSec: '', anilox: '', duplaFace: '' })); ['cliente', 'produto', 'op', 'acerto-min', 'acerto-cores', 'ajuste-min', 'ajuste-cores', 'colorista', 'obs'].forEach((id) => { document.getElementById(id).value = ''; }); renderAll(); }
+function clearAllSheet() { stations.forEach((s, i) => Object.assign(s, { n: i + 1, cor: '', fornecedor: '', inks: [], delta: '', visc: '', sec: '', anilox: '', duplaFace: '' })); ['cliente', 'produto', 'op', 'acerto-min', 'acerto-cores', 'ajuste-min', 'ajuste-cores', 'colorista', 'obs'].forEach((id) => { document.getElementById(id).value = ''; }); renderAll(); }
 function printSheet(mode) { document.title = getPdfTitle(); const body = document.body; body.classList.remove('print-only-front', 'print-only-back'); if (mode === 'front') body.classList.add('print-only-front'); if (mode === 'back') body.classList.add('print-only-back'); const cleanup = () => { body.classList.remove('print-only-front', 'print-only-back'); document.title = PAGE_TITLE; }; window.addEventListener('afterprint', cleanup, { once: true }); window.print(); window.setTimeout(cleanup, 10000); }
 function savePdfSheet() { printSheet('all'); }
 renderAll();
