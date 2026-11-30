@@ -507,7 +507,11 @@ async function switchCodeTab(tab) {
   currentCodeTab = tab;
   ['html','js','css'].forEach((t) => { const el = document.getElementById('tab-' + t); if (el) { el.classList.toggle('btn-blue', t === tab); el.classList.toggle('btn-outline', t !== tab); } });
   const ta = document.getElementById('code-modal-textarea');
-  if (tab === 'html') { try { const res = await fetch('index.html'); if (res.ok) { ta.value = await res.text(); return; } } catch (_) {} ta.value = '<!DOCTYPE html>\n' + document.documentElement.outerHTML; }
+  if (tab === 'html') {
+    try { const res = await fetch('index-source.html'); if (res.ok) { ta.value = await res.text(); return; } } catch (_) {}
+    try { const res = await fetch('index.html'); if (res.ok) { ta.value = (await res.text()).replace(/<script type="module" src="\/@vite\/client"><\/script>\s*/g, ''); return; } } catch (_) {}
+    ta.value = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  }
   if (tab === 'js') { ta.value = 'Carregando script.js atualizado...'; ta.value = await buildFullStandaloneScriptSource(); }
   if (tab === 'css') { try { const res = await fetch('style.css'); if (res.ok) { ta.value = await res.text(); return; } } catch (_) {} ta.value = Array.from(document.styleSheets).map((s) => { try { return Array.from(s.cssRules || []).map((r) => r.cssText).join('\n'); } catch (_) { return ''; } }).filter(Boolean).join('\n'); }
 }
@@ -655,7 +659,20 @@ function renderCatalog() {
 function saveState() { try { localStorage.setItem('acetech_standalone_v1', JSON.stringify({ cliente: document.getElementById('cliente').value, data: document.getElementById('data').value, produto: document.getElementById('produto').value, op: document.getElementById('op').value, turno: document.getElementById('turno').value, maquina: document.getElementById('maquina').value, stations, lotOverrides, customInks, bobHoras, bobDatas, inspectionValues })); } catch (_) {} }
 function exportBackupJson() { saveState(); const blob = new Blob([localStorage.getItem('acetech_standalone_v1') || '{}'], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Backup_' + getPdfTitle() + '.json'; a.click(); }
 function toggleDarkMode() { document.body.classList.toggle('dark'); document.getElementById('theme-btn').textContent = document.body.classList.contains('dark') ? 'Modo Claro' : 'Modo Noturno'; }
-function clearAllSheet() { stations.forEach((s, i) => Object.assign(s, { n: i + 1, cor: '', fornecedor: '', inks: [], delta: '', visc: '', sec: '', anilox: '', duplaFace: '' })); ['cliente', 'produto', 'op', 'acerto-min', 'acerto-cores', 'ajuste-min', 'ajuste-cores', 'colorista', 'obs'].forEach((id) => { document.getElementById(id).value = ''; }); Object.keys(bobHoras).forEach((k) => delete bobHoras[k]); Object.keys(bobDatas).forEach((k) => delete bobDatas[k]); Object.keys(inspectionValues).forEach((k) => delete inspectionValues[k]); renderAll(); }
+function clearAllSheet() {
+  stations.forEach((s, i) => Object.assign(s, { n: i + 1, cor: '', fornecedor: '', inks: [], delta: '', visc: '', sec: '', anilox: '', duplaFace: '' }));
+  ['cliente', 'produto', 'op', 'acerto-min', 'acerto-cores', 'ajuste-min', 'ajuste-cores', 'colorista', 'obs', 'v-veloc', 'v-estufa', 'v-tambor'].forEach((id) => { const el = document.getElementById(id); if (el) el.value = ''; });
+  impressaoTipo = '';
+  recursoUtilizado = '';
+  const impInt = document.getElementById('btn-imp-int'); if (impInt) impInt.textContent = '[ ] Interna';
+  const impExt = document.getElementById('btn-imp-ext'); if (impExt) impExt.textContent = '[ ] Externa';
+  const recSim = document.getElementById('btn-rec-sim'); if (recSim) recSim.textContent = '[ ] SIM';
+  const recNao = document.getElementById('btn-rec-nao'); if (recNao) recNao.textContent = '[ ] NÃO';
+  Object.keys(bobHoras).forEach((k) => delete bobHoras[k]);
+  Object.keys(bobDatas).forEach((k) => delete bobDatas[k]);
+  Object.keys(inspectionValues).forEach((k) => delete inspectionValues[k]);
+  renderAll();
+}
 function printSheet(mode) { document.title = getPdfTitle(); const body = document.body; body.classList.remove('print-only-front', 'print-only-back'); if (mode === 'front') body.classList.add('print-only-front'); if (mode === 'back') body.classList.add('print-only-back'); const cleanup = () => { body.classList.remove('print-only-front', 'print-only-back'); document.title = PAGE_TITLE; }; window.addEventListener('afterprint', cleanup, { once: true }); window.print(); window.setTimeout(cleanup, 10000); }
 function savePdfSheet() { printSheet('all'); }
 renderAll();
