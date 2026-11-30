@@ -299,7 +299,12 @@ function loadExternalScript(src) {
   });
 }
 function syncAll() {
-  const maq = document.getElementById('maquina').value;
+  const maqEl = document.getElementById('maquina');
+  let maq = maqEl ? maqEl.value : 'Comexi 01 Grandes Formatos';
+  if (maq !== 'Comexi 01 Grandes Formatos' && maq !== 'Comexi 02 Imp') {
+    maq = 'Comexi 01 Grandes Formatos';
+    if (maqEl) maqEl.value = maq;
+  }
   const op = document.getElementById('op').value || '________';
   const turno = document.getElementById('turno').value;
   const data = document.getElementById('data').value || '';
@@ -311,21 +316,16 @@ function syncAll() {
 
   const isGF = maq === 'Comexi 01 Grandes Formatos';
   const is02 = maq === 'Comexi 02 Imp';
-  const isOutra = maq === 'Outra';
 
   const fGf = document.getElementById('f-maq-gf');
   const f02 = document.getElementById('f-maq-02');
-  const f03 = document.getElementById('f-maq-03');
   if (fGf) fGf.textContent = (isGF ? '[X] ' : '[ ] ') + 'COMEXI GRANDES FORMATOS';
   if (f02) f02.textContent = (is02 ? '[X] ' : '[ ] ') + 'COMEXI';
-  if (f03) f03.textContent = (isOutra ? '[X] ' : '[ ] ') + 'OUTRA';
 
   const vGf = document.getElementById('v-maq-gf');
   const v02 = document.getElementById('v-maq-02');
-  const v03 = document.getElementById('v-maq-03');
   if (vGf) vGf.textContent = (isGF ? '[X] ' : '[ ] ') + 'COMEXI GRANDES FORMATOS';
   if (v02) v02.textContent = (is02 ? '[X] ' : '[ ] ') + 'COMEXI';
-  if (v03) v03.textContent = (isOutra ? '[X] ' : '[ ] ') + 'OUTRA';
 
   updateImpressaoButtons();
   document.title = PAGE_TITLE;
@@ -532,7 +532,7 @@ function loadState() {
     setVal('produto', saved.produto);
     setVal('op', saved.op);
     if (saved.turno) setVal('turno', saved.turno);
-    if (saved.maquina) setVal('maquina', saved.maquina);
+    if (saved.maquina === 'Comexi 01 Grandes Formatos' || saved.maquina === 'Comexi 02 Imp') setVal('maquina', saved.maquina);
     setVal('v-operador', saved.operador);
     setVal('acerto-min', saved.acertoMin);
     setVal('acerto-cores', saved.acertoCores);
@@ -645,5 +645,69 @@ function clearAllSheet() {
 }
 function printSheet(mode) { document.title = getPdfTitle(); const body = document.body; body.classList.remove('print-only-front', 'print-only-back'); if (mode === 'front') body.classList.add('print-only-front'); if (mode === 'back') body.classList.add('print-only-back'); const cleanup = () => { body.classList.remove('print-only-front', 'print-only-back'); document.title = PAGE_TITLE; }; window.addEventListener('afterprint', cleanup, { once: true }); window.print(); window.setTimeout(cleanup, 10000); }
 function savePdfSheet() { printSheet('all'); }
+let devTapCount = 0;
+let devTapTimer = null;
+function registerDevCodeTap() {
+  devTapCount += 1;
+  clearTimeout(devTapTimer);
+  devTapTimer = setTimeout(() => { devTapCount = 0; }, 1800);
+  if (devTapCount >= 5) { devTapCount = 0; openCodeModal(); }
+}
+function openCodeModal() {
+  const modal = document.getElementById('code-modal');
+  if (!modal) return;
+  modal.style.display = 'flex';
+  showSourceCode('html');
+}
+function closeCodeModal() {
+  const modal = document.getElementById('code-modal');
+  if (modal) modal.style.display = 'none';
+}
+async function showSourceCode(kind) {
+  ['html', 'js', 'css'].forEach((k) => {
+    const b = document.getElementById('code-tab-' + k);
+    if (b) {
+      b.classList.toggle('btn-blue', k === kind);
+      b.classList.toggle('btn-outline', k !== kind);
+    }
+  });
+  const ta = document.getElementById('code-modal-textarea');
+  const copyBtn = document.getElementById('copy-code-action-btn');
+  if (copyBtn) copyBtn.textContent = 'Copiar Código';
+  if (!ta) return;
+  ta.value = 'Carregando...';
+  const fileMap = { html: window.location.pathname || 'index.html', js: 'script.js?v=20261135', css: 'style.css?v=20261135' };
+  try {
+    const res = await fetch(fileMap[kind] || 'index.html', { cache: 'no-store' });
+    let txt = await res.text();
+    if (kind === 'html') {
+      txt = txt.replace(/\s*<script[^>]*\/@vite\/client[^>]*><\/script>\s*/gi, '\n');
+    }
+    ta.value = txt;
+  } catch (_) {
+    ta.value = 'Não foi possível carregar o arquivo.';
+  }
+}
+async function copyCurrentSourceCode() {
+  const ta = document.getElementById('code-modal-textarea');
+  const btn = document.getElementById('copy-code-action-btn');
+  if (!ta) return;
+  try {
+    await navigator.clipboard.writeText(ta.value);
+  } catch (_) {
+    ta.select();
+    document.execCommand('copy');
+  }
+  if (btn) { btn.textContent = 'Copiado!'; setTimeout(() => { btn.textContent = 'Copiar Código'; }, 2000); }
+}
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.altKey && e.key.toLowerCase() === 'h') {
+    e.preventDefault();
+    openCodeModal();
+  }
+});
+if (new URLSearchParams(window.location.search).get('codigos') === '1') {
+  openCodeModal();
+}
 loadState();
 renderAll();
