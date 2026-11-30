@@ -8,7 +8,7 @@
   <meta property="og:title" content="ACETECH EMBALAGENS — Controle de Processo e Inspeção - Impressão" />
   <meta property="og:description" content="Planilha FR-032 Rev.09 de controle de processo, acompanhamento casa de tinta e inspeção de impressão (frente e verso A4 paisagem) para ACETECH Embalagens." />
   <meta property="og:type" content="website" />
-  <link rel="stylesheet" href="style.css?v=20261134" />
+  <link rel="stylesheet" href="style.css?v=20261135" />
 </head>
 <body>
   <div id="intro-overlay" class="intro-overlay">
@@ -111,12 +111,10 @@
                 <select id="maquina" class="no-print" onchange="syncAll()">
                   <option value="Comexi 01 Grandes Formatos">Comexi Grandes Formatos</option>
                   <option value="Comexi 02 Imp">Comexi</option>
-                  <option value="Outra">Outra</option>
                 </select>
                 <div class="impressora-checks">
                   <button type="button" id="f-maq-gf" class="inline-check-btn" onclick="selectMaquina('Comexi 01 Grandes Formatos')">[ ] COMEXI GRANDES FORMATOS</button>
                   <button type="button" id="f-maq-02" class="inline-check-btn" onclick="selectMaquina('Comexi 02 Imp')">[ ] COMEXI</button>
-                  <button type="button" id="f-maq-03" class="inline-check-btn" onclick="selectMaquina('Outra')">[ ] OUTRA</button>
                 </div>
               </div>
             </div>
@@ -205,7 +203,7 @@
 
           <div class="credit-bar no-print">
             <span>ACETECH EMBALAGENS · FR-032 Rev.09</span>
-            <span>Desenvolvido por Henrique Pereira Lima</span>
+            <span id="dev-credit-trigger" onclick="registerDevCodeTap()">Desenvolvido por Henrique Pereira Lima</span>
           </div>
         </section>
       </div>
@@ -244,7 +242,6 @@
                 <td colspan="2" class="verso-maq-row">
                   <button type="button" id="v-maq-gf" class="inline-check-btn" onclick="selectMaquina('Comexi 01 Grandes Formatos')">[ ] COMEXI GRANDES FORMATOS</button>
                   <button type="button" id="v-maq-02" class="inline-check-btn" onclick="selectMaquina('Comexi 02 Imp')">[ ] COMEXI</button>
-                  <button type="button" id="v-maq-03" class="inline-check-btn" onclick="selectMaquina('Outra')">[ ] OUTRA</button>
                 </td>
                 <td colspan="2" class="verso-imp-row">
                   <strong>IMPRESSÃO:</strong>
@@ -367,6 +364,22 @@
     </div>
   </div>
 
-  <script src="script.js?v=20261134"></script>
+  <div id="code-modal" class="code-modal-backdrop no-print" style="display:none;">
+    <div class="code-modal-card">
+      <div class="code-modal-head">
+        <strong>Copiar Códigos Atualizados</strong>
+        <button type="button" class="btn btn-outline" onclick="closeCodeModal()">Fechar</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        <button type="button" id="code-tab-html" class="btn btn-blue" onclick="showSourceCode('html')">index.html</button>
+        <button type="button" id="code-tab-js" class="btn btn-outline" onclick="showSourceCode('js')">script.js</button>
+        <button type="button" id="code-tab-css" class="btn btn-outline" onclick="showSourceCode('css')">style.css</button>
+        <button type="button" id="copy-code-action-btn" class="btn btn-outline" onclick="copyCurrentSourceCode()">Copiar Código</button>
+      </div>
+      <textarea id="code-modal-textarea" class="code-modal-textarea" readonly></textarea>
+    </div>
+  </div>
+
+  <script src="script.js?v=20261135"></script>
 </body>
 </html>
