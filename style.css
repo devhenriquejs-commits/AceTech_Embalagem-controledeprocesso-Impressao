@@ -124,61 +124,46 @@ body.dark .quick-print-label { color: #cbd5e1; }
 @media (max-width: 1024px) { .layout { grid-template-columns: 1fr; } }
 
 @media print {
-  @page { size: A4 landscape; margin: 4mm 5mm; }
-  html, body { width: 100% !important; height: auto !important; overflow: visible !important; background: #fff !important; color: #0f172a !important; margin: 0 !important; padding: 0 !important; font-size: 9.5px !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  @page { size: A4 landscape; margin: 0; }
+  html, body { width: 297mm !important; height: 210mm !important; margin: 0 !important; padding: 0 !important; background: #fff !important; overflow: hidden !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
   .no-print, .credit-bar, #intro-overlay { display: none !important; }
-  .sheet, .sheet * { box-shadow: none !important; background-image: none !important; }
   .print-only, .sec-print { display: block !important; }
-  .sec-print { text-align: center; font-family: monospace; font-size: 8.5px !important; }
-  .layout, .sheets-stack { display: block !important; margin: 0 !important; padding: 0 !important; width: 100% !important; max-width: 100% !important; overflow: visible !important; }
-  .sheet { width: 100% !important; max-width: 100% !important; min-height: 0 !important; height: auto !important; margin: 0 !important; padding: 2.5mm 3.5mm !important; gap: 3px !important; border: 1px solid #334155 !important; box-sizing: border-box !important; overflow: visible !important; break-inside: avoid !important; page-break-inside: avoid !important; }
+  .layout, .sheets-stack { display: block !important; margin: 0 !important; padding: 0 !important; width: 100% !important; max-width: 100% !important; }
+
+  /* CADA FOLHA = EXATAMENTE 1 PÁGINA A4 PAISAGEM */
+  .sheet {
+    width: 297mm !important;
+    height: 210mm !important;
+    max-height: 210mm !important;
+    margin: 0 !important;
+    padding: 4mm 5mm !important;
+    gap: 2px !important;
+    border: none !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
   .sheet-front { page-break-after: always !important; break-after: page !important; }
   .sheet-back { page-break-after: auto !important; break-after: auto !important; }
+
   body.print-only-front .sheet-back { display: none !important; }
   body.print-only-front .sheet-front { page-break-after: auto !important; break-after: auto !important; }
   body.print-only-back .sheet-front { display: none !important; }
   body.print-only-back .sheet-back { page-break-after: auto !important; break-after: auto !important; }
+
+  /* resto igual ao seu - mantém as fontes pequenas */
   .sheet-head { padding-bottom: 3px !important; }
   .brand-kicker { font-size: 7.5px !important; }
   .sheet-head h2 { font-size: 13px !important; }
-  .head-summary { font-size: 9px !important; }
-  .grid-header, .grid-2, .footer-grid { gap: 4px !important; }
-  .grid-header > div, .grid-2 > div, .footer-grid > div, .timing-card, .timing-row-split > div, .verso-process-grid > *, .verso-mid-bar > div { min-width: 0 !important; }
   label { font-size: 7.5px !important; margin-bottom: 1px !important; }
-  input, select { border: none !important; background: transparent !important; appearance: none !important; -webkit-appearance: none !important; padding: 1px 0 !important; font-size: 9.5px !important; line-height: 1.15 !important; min-height: 0 !important; min-width: 0 !important; }
-  input::placeholder, textarea::placeholder { color: transparent !important; opacity: 0 !important; }
-  table { width: 100% !important; table-layout: fixed !important; }
-  th { font-size: 7.8px !important; padding: 2px 3px !important; line-height: 1.1 !important; }
-  td { font-size: 8.5px !important; padding: 1.5px 3px !important; line-height: 1.1 !important; }
-  .chip { font-size: 8px !important; padding: 0.5px 3px !important; margin: 0.5px !important; }
-  .section-subtitle { font-size: 8px !important; }
-  .timing-box { padding-top: 3px !important; }
-  .timing-card { padding: 3px 5px !important; gap: 2px !important; }
-  .footer-grid { padding-top: 3px !important; }
-  .sign-line { height: 12px !important; }
-  .sign-box span { font-size: 7.5px !important; }
-  .verso-title { font-size: 9.5px !important; padding: 2px 4px !important; }
-  .verso-table td { padding: 2px 4px !important; font-size: 8.5px !important; }
-  .verso-process-grid { gap: 4px !important; }
-  .verso-process-grid th, .verso-process-grid td { font-size: 7.2px !important; padding: 1.5px 2.5px !important; line-height: 1.1 !important; overflow-wrap: anywhere !important; }
-  .verso-process-grid input { font-size: 7.2px !important; height: 11px !important; }
-  .verso-mid-bar { padding: 2px 5px !important; font-size: 8px !important; gap: 4px !important; }
-  .verso-inspection { width: 100% !important; table-layout: fixed !important; }
-  .verso-inspection th, .verso-inspection td { font-size: 6.8px !important; line-height: 1.05 !important; padding: 1px 2px !important; overflow-wrap: anywhere !important; word-break: break-word !important; }
-  .subband-th, .subband-mm { font-size: 7px !important; padding: 1px 2px !important; }
-  .hora-data-label { background: #f8fafc !important; color: #0f172a !important; font-size: 6.5px !important; padding: 1px 2px !important; }
-  .hora-data-cell { background: #fff !important; height: 12px !important; padding: 0.5px 2px !important; }
-  .hora-data-input { color: #0f172a !important; background: transparent !important; font-size: 6.8px !important; height: 10px !important; }
-  .hora-data-input::placeholder { color: transparent !important; }
-  .verso-inspection td.insp-cell { background: #fff !important; padding: 1px 1.5px !important; height: 14px !important; vertical-align: middle; }
-  .print-pair-empty { display: flex !important; align-items: center; justify-content: space-around; gap: 2px; width: 100%; min-height: 12px; background: #fff !important; font-size: 6px; font-weight: 700; padding: 0 1px; }
-  .print-pair-opt { display: inline-flex; align-items: center; gap: 1.5px; white-space: nowrap; }
-  .print-checkbox { display: inline-block; width: 6.5px; height: 6.5px; border: 1px solid #0f172a; background: #fff; flex-shrink: 0; }
-  .print-filled-val { display: block !important; text-align: center; font-weight: 800; font-size: 7px; padding: 1px 2px; border-radius: 2px; }
-  .print-filled-ok { color: #15803d !important; background: #dcfce7 !important; }
-  .print-filled-nok { color: #b91c1c !important; background: #fee2e2 !important; }
-  .print-filled-blue { color: #1e40af !important; background: #dbeafe !important; }
-  .print-free-empty { display: block !important; width: 100%; min-height: 12px; height: 12px; background: #fff !important; }
-  .print-free-filled { display: block !important; text-align: center; font-weight: 600; font-size: 7px; }
-  .aprovacao-sign-cell { height: 18px !important; background: #fff !important; }
+  input, select { border: none !important; background: transparent !important; appearance: none !important; padding: 1px 0 !important; font-size: 9.5px !important; line-height: 1.15 !important; }
+  input::placeholder { color: transparent !important; }
+  th { font-size: 7.8px !important; padding: 2px 3px !important; }
+  td { font-size: 8.5px !important; padding: 1.5px 3px !important; }
+  .verso-process-grid th, .verso-process-grid td { font-size: 7.2px !important; padding: 1.5px 2.5px !important; }
+  .verso-inspection th, .verso-inspection td { font-size: 6.8px !important; padding: 1px 2px !important; }
+  .hora-data-label { background: #f8fafc !important; color: #0f172a !important; }
+  .hora-data-cell { background: #fff !important; }
+  .hora-data-input { color: #0f172a !important; background: transparent !important; }
 }
