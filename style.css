@@ -148,7 +148,7 @@ body.dark .quick-print-label { color: #cbd5e1; }
     page-break-after: always !important; break-after: page !important;
   }
 
-  /* VERSO = 1 FOLHA SÓ - AGORA CABE DO 1 AO 12 + APROVAÇÃO */
+  /* VERSO = 1 FOLHA SÓ */
   .sheet-back {
     width: 297mm !important; height: 209mm !important;
     margin: 0 !important; padding: 1mm 4mm 1mm 4mm !important;
@@ -169,12 +169,13 @@ body.dark .quick-print-label { color: #cbd5e1; }
   td { font-size: 13px !important; padding: 5px 4px !important; }
   .sign-line { height: 28px !important; }
 
-  /* PROCESSO - BEM COMPACTO */
+  /* PROCESSO - ALTURA 13px */
   .verso-title { font-size: 10px !important; padding: 0 !important; }
   .verso-process-grid th, .verso-process-grid td {
     font-size: 9px !important;
     padding: 0 3px !important;
     line-height: 1.05 !important;
+    height: 13px !important;
   }
   .verso-process-grid input {
     font-size: 9px !important;
@@ -192,12 +193,12 @@ body.dark .quick-print-label { color: #cbd5e1; }
     line-height: 1.05 !important;
   }
 
-  /* ITENS DO 1 AO 12 - AGORA CABE O 12 */
+  /* ITENS DO 1 AO 12 - ALTURA 13px */
   .verso-inspection td {
     font-size: 10px !important;
     padding: 0 3px !important;
     line-height: 1.1 !important;
-    height: 14px !important;
+    height: 13px !important;
   }
   .verso-inspection td:first-child {
     font-size: 10.5px !important;
@@ -212,5 +213,5 @@ body.dark .quick-print-label { color: #cbd5e1; }
   .hora-data-input { color: #0f172a !important; font-size: 9px !important; height: 13px !important; min-height: 13px !important; }
   .bob-btn { font-size: 9px !important; padding: 0 1px !important; }
   .bob-free-input { font-size: 9px !important; min-height: 13px !important; }
-  .aprovacao-sign-cell { height: 14px !important; }
+  .aprovacao-sign-cell { height: 13px !important; }
 }
