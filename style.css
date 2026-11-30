@@ -148,12 +148,12 @@ body.dark .quick-print-label { color: #cbd5e1; }
     page-break-after: always !important; break-after: page !important;
   }
 
-  /* VERSO = 1 FOLHA SÓ - COM FOLGA EMBAIXO PRA NÃO CORTAR */
+  /* VERSO = 1 FOLHA SÓ - AGORA CABE DO 1 AO 12 + APROVAÇÃO */
   .sheet-back {
-    width: 297mm !important; height: 208mm !important;
-    margin: 0 !important; padding: 1.5mm 4mm 2mm 4mm !important;
+    width: 297mm !important; height: 209mm !important;
+    margin: 0 !important; padding: 1mm 4mm 1mm 4mm !important;
     box-sizing: border-box !important; overflow: hidden !important;
-    display: flex !important; flex-direction: column !important; justify-content: space-between !important;
+    display: flex !important; flex-direction: column !important; justify-content: flex-start !important;
     gap: 0 !important;
     break-inside: auto !important; page-break-inside: auto !important;
   }
@@ -169,48 +169,48 @@ body.dark .quick-print-label { color: #cbd5e1; }
   td { font-size: 13px !important; padding: 5px 4px !important; }
   .sign-line { height: 28px !important; }
 
-  /* PROCESSO EM CIMA */
-  .verso-title { font-size: 12px !important; padding: 1px !important; }
+  /* PROCESSO - BEM COMPACTO */
+  .verso-title { font-size: 10px !important; padding: 0 !important; }
   .verso-process-grid th, .verso-process-grid td {
-    font-size: 11.5px !important;
+    font-size: 9px !important;
     padding: 0 3px !important;
-    line-height: 1.1 !important;
+    line-height: 1.05 !important;
   }
   .verso-process-grid input {
-    font-size: 11.5px !important;
-    height: 17px !important;
-    min-height: 17px !important;
+    font-size: 9px !important;
+    height: 13px !important;
+    min-height: 13px !important;
     padding: 0 2px !important;
   }
-  .verso-mid-bar { font-size: 11.5px !important; padding: 1px 6px !important; }
+  .verso-mid-bar { font-size: 9px !important; padding: 0 6px !important; }
 
   /* CABEÇALHO DA INSPEÇÃO */
-  .verso-inspection { break-before: auto !important; page-break-before: auto !important; break-inside: auto !important; page-break-inside: auto !important; display: block !important; flex: 1 !important; }
+  .verso-inspection { break-before: auto !important; page-break-before: auto !important; break-inside: auto !important; page-break-inside: auto !important; display: block !important; }
   .verso-inspection th {
-    font-size: 11px !important;
-    padding: 1px 3px !important;
-    line-height: 1.1 !important;
+    font-size: 9px !important;
+    padding: 0 3px !important;
+    line-height: 1.05 !important;
   }
 
-  /* ITENS DO 1 AO 12 - GRANDE */
+  /* ITENS DO 1 AO 12 - AGORA CABE O 12 */
   .verso-inspection td {
-    font-size: 12.5px !important;
-    padding: 1px 3px !important;
-    line-height: 1.15 !important;
-    height: 21px !important;
+    font-size: 10px !important;
+    padding: 0 3px !important;
+    line-height: 1.1 !important;
+    height: 14px !important;
   }
   .verso-inspection td:first-child {
-    font-size: 13px !important;
+    font-size: 10.5px !important;
     font-weight: 700 !important;
     text-align: center !important;
   }
   .verso-inspection td:nth-child(2) {
-    font-size: 12.5px !important;
+    font-size: 10px !important;
     font-weight: 700 !important;
   }
-  .hora-data-label { background: #f8fafc !important; color: #0f172a !important; font-size: 10px !important; padding: 0 2px !important; }
-  .hora-data-input { color: #0f172a !important; font-size: 11px !important; height: 17px !important; min-height: 17px !important; }
-  .bob-btn { font-size: 11.5px !important; padding: 1px !important; }
-  .bob-free-input { font-size: 11.5px !important; min-height: 17px !important; }
-  .aprovacao-sign-cell { height: 17px !important; }
+  .hora-data-label { background: #f8fafc !important; color: #0f172a !important; font-size: 8.5px !important; padding: 0 2px !important; }
+  .hora-data-input { color: #0f172a !important; font-size: 9px !important; height: 13px !important; min-height: 13px !important; }
+  .bob-btn { font-size: 9px !important; padding: 0 1px !important; }
+  .bob-free-input { font-size: 9px !important; min-height: 13px !important; }
+  .aprovacao-sign-cell { height: 14px !important; }
 }
