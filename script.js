@@ -5,294 +5,42 @@ const REPORT_SUBJECT = 'ALTERAÇÃO NOS LOTES DE TINTAS - CONTROLE DE PROCESSO A
 const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyOHYLsnsXLtG-L2OWMGI2WDQNOcJJKc8S2IuQRSTr3rxcJ5MX-wupLU846lSmI79ustw/exec';
 let operatorEmail = localStorage.getItem('acetech_operator_email') || '';
 const BASE_CATALOG = [
-  {
-    "id": "lm-am-bz",
-    "category": "COR ANJO LM",
-    "name": "AM-BZ",
-    "lot": "202922-10",
-    "supplier": "Anjo LM",
-    "swatchHex": "#FACC15"
-  },
-  {
-    "id": "lm-az-ft",
-    "category": "COR ANJO LM",
-    "name": "AZ-FT",
-    "lot": "202922-11",
-    "supplier": "Anjo LM",
-    "swatchHex": "#1D4ED8"
-  },
-  {
-    "id": "lm-laca",
-    "category": "COR ANJO LM",
-    "name": "LACA",
-    "lot": "202922-12",
-    "supplier": "Anjo LM",
-    "swatchHex": "#E11D48"
-  },
-  {
-    "id": "lm-rubi",
-    "category": "COR ANJO LM",
-    "name": "RUBI",
-    "lot": "202922-13",
-    "supplier": "Anjo LM",
-    "swatchHex": "#9F1239"
-  },
-  {
-    "id": "lm-prata",
-    "category": "COR ANJO LM",
-    "name": "PRATA",
-    "lot": "202276-03",
-    "supplier": "Anjo LM",
-    "swatchHex": "#94A3B8"
-  },
-  {
-    "id": "lm-rosa",
-    "category": "COR ANJO LM",
-    "name": "ROSA",
-    "lot": "202922-14",
-    "supplier": "Anjo LM",
-    "swatchHex": "#F472B6"
-  },
-  {
-    "id": "lm-verde",
-    "category": "COR ANJO LM",
-    "name": "VERDE",
-    "lot": "202718-20",
-    "supplier": "Anjo LM",
-    "swatchHex": "#16A34A"
-  },
-  {
-    "id": "lm-violet",
-    "category": "COR ANJO LM",
-    "name": "VIOLET",
-    "lot": "202718-18",
-    "supplier": "Anjo LM",
-    "swatchHex": "#7C3AED"
-  },
-  {
-    "id": "lm-preto",
-    "category": "COR ANJO LM",
-    "name": "PRETO",
-    "lot": "202922-05",
-    "supplier": "Anjo LM",
-    "swatchHex": "#0F172A"
-  },
-  {
-    "id": "lm-branco",
-    "category": "COR ANJO LM",
-    "name": "BRANCO",
-    "lot": "202922-03",
-    "supplier": "Anjo LM",
-    "swatchHex": "#F8FAFC"
-  },
-  {
-    "id": "lm-base-corte",
-    "category": "COR ANJO LM",
-    "name": "Base de corte",
-    "lot": "202922-04",
-    "supplier": "Anjo LM",
-    "swatchHex": "#E2E8F0"
-  },
-  {
-    "id": "inx-branco",
-    "category": "COR ANJO LM",
-    "name": "BRANCO INX",
-    "lot": "3464007",
-    "supplier": "INX",
-    "swatchHex": "#F1F5F9"
-  },
-  {
-    "id": "gl-am-bz",
-    "category": "COR ANJO GL",
-    "name": "AM-BZ",
-    "lot": "197502-02",
-    "supplier": "Anjo GL",
-    "swatchHex": "#FACC15"
-  },
-  {
-    "id": "gl-az-ft",
-    "category": "COR ANJO GL",
-    "name": "AZ-FT",
-    "lot": "197502-01",
-    "supplier": "Anjo GL",
-    "swatchHex": "#1D4ED8"
-  },
-  {
-    "id": "gl-laca",
-    "category": "COR ANJO GL",
-    "name": "LACA",
-    "lot": "199136-06",
-    "supplier": "Anjo GL",
-    "swatchHex": "#E11D48"
-  },
-  {
-    "id": "gl-rubi",
-    "category": "COR ANJO GL",
-    "name": "RUBI",
-    "lot": "195185-06",
-    "supplier": "Anjo GL",
-    "swatchHex": "#9F1239"
-  },
-  {
-    "id": "gl-branco",
-    "category": "COR ANJO GL",
-    "name": "BRANCO",
-    "lot": "197272-0",
-    "supplier": "Anjo GL",
-    "swatchHex": "#F8FAFC"
-  },
-  {
-    "id": "gl-base",
-    "category": "COR ANJO GL",
-    "name": "Base",
-    "lot": "198851-07",
-    "supplier": "Anjo GL",
-    "swatchHex": "#E2E8F0"
-  },
-  {
-    "id": "gl-preto-ch",
-    "category": "COR ANJO GL",
-    "name": "PRETO CH",
-    "lot": "197718-03",
-    "supplier": "Anjo GL",
-    "swatchHex": "#0F172A"
-  },
-  {
-    "id": "cromia-lm-am",
-    "category": "CROMIAS ANJO LM",
-    "name": "AM",
-    "lot": "202922-08",
-    "supplier": "Anjo LM",
-    "swatchHex": "#FDE047"
-  },
-  {
-    "id": "cromia-lm-cyan",
-    "category": "CROMIAS ANJO LM",
-    "name": "CYAN",
-    "lot": "202922-09",
-    "supplier": "Anjo LM",
-    "swatchHex": "#06B6D4"
-  },
-  {
-    "id": "cromia-lm-mag",
-    "category": "CROMIAS ANJO LM",
-    "name": "MAG",
-    "lot": "202718-15",
-    "supplier": "Anjo LM",
-    "swatchHex": "#EC4899"
-  },
-  {
-    "id": "cromia-lm-preto",
-    "category": "CROMIAS ANJO LM",
-    "name": "PRETO",
-    "lot": "202718-16",
-    "supplier": "Anjo LM",
-    "swatchHex": "#0F172A"
-  },
-  {
-    "id": "cromia-gl-am",
-    "category": "CROMIAS ANJO GL",
-    "name": "AM",
-    "lot": "202276-02",
-    "supplier": "Anjo GL",
-    "swatchHex": "#FDE047"
-  },
-  {
-    "id": "cromia-gl-cyan",
-    "category": "CROMIAS ANJO GL",
-    "name": "CYAN",
-    "lot": "202276-05",
-    "supplier": "Anjo GL",
-    "swatchHex": "#06B6D4"
-  },
-  {
-    "id": "cromia-gl-mag",
-    "category": "CROMIAS ANJO GL",
-    "name": "MAG",
-    "lot": "198251-05",
-    "supplier": "Anjo GL",
-    "swatchHex": "#EC4899"
-  },
-  {
-    "id": "cromia-gl-preto",
-    "category": "CROMIAS ANJO GL",
-    "name": "PRETO",
-    "lot": "202922-07",
-    "supplier": "Anjo GL",
-    "swatchHex": "#0F172A"
-  },
-  {
-    "id": "wk-am-cromia",
-    "category": "WIKOFF",
-    "name": "AM CROMIA",
-    "lot": "75914-26",
-    "supplier": "Wikoff",
-    "swatchHex": "#FDE047"
-  },
-  {
-    "id": "wk-mg",
-    "category": "WIKOFF",
-    "name": "MG",
-    "lot": "75792-26",
-    "supplier": "Wikoff",
-    "swatchHex": "#EC4899"
-  },
-  {
-    "id": "wk-cyan",
-    "category": "WIKOFF",
-    "name": "CYAN",
-    "lot": "76259-26",
-    "supplier": "Wikoff",
-    "swatchHex": "#06B6D4"
-  },
-  {
-    "id": "wk-pt",
-    "category": "WIKOFF",
-    "name": "PT",
-    "lot": "74200-26",
-    "supplier": "Wikoff",
-    "swatchHex": "#0F172A"
-  },
-  {
-    "id": "wk-laca",
-    "category": "WIKOFF",
-    "name": "LACA",
-    "lot": "75008-26",
-    "supplier": "Wikoff",
-    "swatchHex": "#E11D48"
-  },
-  {
-    "id": "wk-vio",
-    "category": "WIKOFF",
-    "name": "VIO",
-    "lot": "75562-26",
-    "supplier": "Wikoff",
-    "swatchHex": "#7C3AED"
-  },
-  {
-    "id": "wk-am-rt",
-    "category": "WIKOFF",
-    "name": "AM RT",
-    "lot": "75793-26",
-    "supplier": "Wikoff",
-    "swatchHex": "#F59E0B"
-  },
-  {
-    "id": "wk-branco",
-    "category": "WIKOFF",
-    "name": "Branco",
-    "lot": "75941-26",
-    "supplier": "Wikoff",
-    "swatchHex": "#F8FAFC"
-  },
-  {
-    "id": "wk-verniz",
-    "category": "WIKOFF",
-    "name": "Verniz",
-    "lot": "75791-26",
-    "supplier": "Wikoff",
-    "swatchHex": "#CBD5E1"
-  }
+  { "id": "lm-am-bz", "category": "COR ANJO LM", "name": "AM-BZ", "lot": "202922-10", "supplier": "Anjo LM", "swatchHex": "#FACC15" },
+  { "id": "lm-az-ft", "category": "COR ANJO LM", "name": "AZ-FT", "lot": "202922-11", "supplier": "Anjo LM", "swatchHex": "#1D4ED8" },
+  { "id": "lm-laca", "category": "COR ANJO LM", "name": "LACA", "lot": "202922-12", "supplier": "Anjo LM", "swatchHex": "#E11D48" },
+  { "id": "lm-rubi", "category": "COR ANJO LM", "name": "RUBI", "lot": "202922-13", "supplier": "Anjo LM", "swatchHex": "#9F1239" },
+  { "id": "lm-prata", "category": "COR ANJO LM", "name": "PRATA", "lot": "202276-03", "supplier": "Anjo LM", "swatchHex": "#94A3B8" },
+  { "id": "lm-rosa", "category": "COR ANJO LM", "name": "ROSA", "lot": "202922-14", "supplier": "Anjo LM", "swatchHex": "#F472B6" },
+  { "id": "lm-verde", "category": "COR ANJO LM", "name": "VERDE", "lot": "202718-20", "supplier": "Anjo LM", "swatchHex": "#16A34A" },
+  { "id": "lm-violet", "category": "COR ANJO LM", "name": "VIOLET", "lot": "202718-18", "supplier": "Anjo LM", "swatchHex": "#7C3AED" },
+  { "id": "lm-preto", "category": "COR ANJO LM", "name": "PRETO", "lot": "202922-05", "supplier": "Anjo LM", "swatchHex": "#0F172A" },
+  { "id": "lm-branco", "category": "COR ANJO LM", "name": "BRANCO", "lot": "202922-03", "supplier": "Anjo LM", "swatchHex": "#F8FAFC" },
+  { "id": "lm-base-corte", "category": "COR ANJO LM", "name": "Base de corte", "lot": "202922-04", "supplier": "Anjo LM", "swatchHex": "#E2E8F0" },
+  { "id": "inx-branco", "category": "COR ANJO LM", "name": "BRANCO INX", "lot": "3464007", "supplier": "INX", "swatchHex": "#F1F5F9" },
+  { "id": "gl-am-bz", "category": "COR ANJO GL", "name": "AM-BZ", "lot": "197502-02", "supplier": "Anjo GL", "swatchHex": "#FACC15" },
+  { "id": "gl-az-ft", "category": "COR ANJO GL", "name": "AZ-FT", "lot": "197502-01", "supplier": "Anjo GL", "swatchHex": "#1D4ED8" },
+  { "id": "gl-laca", "category": "COR ANJO GL", "name": "LACA", "lot": "199136-06", "supplier": "Anjo GL", "swatchHex": "#E11D48" },
+  { "id": "gl-rubi", "category": "COR ANJO GL", "name": "RUBI", "lot": "195185-06", "supplier": "Anjo GL", "swatchHex": "#9F1239" },
+  { "id": "gl-branco", "category": "COR ANJO GL", "name": "BRANCO", "lot": "197272-0", "supplier": "Anjo GL", "swatchHex": "#F8FAFC" },
+  { "id": "gl-base", "category": "COR ANJO GL", "name": "Base", "lot": "198851-07", "supplier": "Anjo GL", "swatchHex": "#E2E8F0" },
+  { "id": "gl-preto-ch", "category": "COR ANJO GL", "name": "PRETO CH", "lot": "197718-03", "supplier": "Anjo GL", "swatchHex": "#0F172A" },
+  { "id": "cromia-lm-am", "category": "CROMIAS ANJO LM", "name": "AM", "lot": "202922-08", "supplier": "Anjo LM", "swatchHex": "#FDE047" },
+  { "id": "cromia-lm-cyan", "category": "CROMIAS ANJO LM", "name": "CYAN", "lot": "202922-09", "supplier": "Anjo LM", "swatchHex": "#06B6D4" },
+  { "id": "cromia-lm-mag", "category": "CROMIAS ANJO LM", "name": "MAG", "lot": "202718-15", "supplier": "Anjo LM", "swatchHex": "#EC4899" },
+  { "id": "cromia-lm-preto", "category": "CROMIAS ANJO LM", "name": "PRETO", "lot": "202718-16", "supplier": "Anjo LM", "swatchHex": "#0F172A" },
+  { "id": "cromia-gl-am", "category": "CROMIAS ANJO GL", "name": "AM", "lot": "202276-02", "supplier": "Anjo GL", "swatchHex": "#FDE047" },
+  { "id": "cromia-gl-cyan", "category": "CROMIAS ANJO GL", "name": "CYAN", "lot": "202276-05", "supplier": "Anjo GL", "swatchHex": "#06B6D4" },
+  { "id": "cromia-gl-mag", "category": "CROMIAS ANJO GL", "name": "MAG", "lot": "198251-05", "supplier": "Anjo GL", "swatchHex": "#EC4899" },
+  { "id": "cromia-gl-preto", "category": "CROMIAS ANJO GL", "name": "PRETO", "lot": "202922-07", "supplier": "Anjo GL", "swatchHex": "#0F172A" },
+  { "id": "wk-am-cromia", "category": "WIKOFF", "name": "AM CROMIA", "lot": "75914-26", "supplier": "Wikoff", "swatchHex": "#FDE047" },
+  { "id": "wk-mg", "category": "WIKOFF", "name": "MG", "lot": "75792-26", "supplier": "Wikoff", "swatchHex": "#EC4899" },
+  { "id": "wk-cyan", "category": "WIKOFF", "name": "CYAN", "lot": "76259-26", "supplier": "Wikoff", "swatchHex": "#06B6D4" },
+  { "id": "wk-pt", "category": "WIKOFF", "name": "PT", "lot": "74200-26", "supplier": "Wikoff", "swatchHex": "#0F172A" },
+  { "id": "wk-laca", "category": "WIKOFF", "name": "LACA", "lot": "75008-26", "supplier": "Wikoff", "swatchHex": "#E11D48" },
+  { "id": "wk-vio", "category": "WIKOFF", "name": "VIO", "lot": "75562-26", "supplier": "Wikoff", "swatchHex": "#7C3AED" },
+  { "id": "wk-am-rt", "category": "WIKOFF", "name": "AM RT", "lot": "75793-26", "supplier": "Wikoff", "swatchHex": "#F59E0B" },
+  { "id": "wk-branco", "category": "WIKOFF", "name": "Branco", "lot": "75941-26", "supplier": "Wikoff", "swatchHex": "#F8FAFC" },
+  { "id": "wk-verniz", "category": "WIKOFF", "name": "Verniz", "lot": "75791-26", "supplier": "Wikoff", "swatchHex": "#CBD5E1" }
 ];
 const DRYING_OPTIONS = ["1s","2s","3s","4s","5s","6s","7s","8s","9s","10s","11s","12s","13s","14s","15s","16s","17s","18s","19s","20s","21s","22s","23s","24s","25s","26s","27s","28s","29s","30s","31s","32s","33s","34s","35s","36s","37s","38s","39s","40s","41s","42s","43s","44s","45s","46s","47s","48s","49s","50s","51s","52s","53s","54s","55s","56s","57s","58s","59s","1 min","1 min 05s","1 min 10s","1 min 15s","1 min 20s","1 min 25s","1 min 30s","1 min 35s","1 min 40s","1 min 45s","1 min 50s","1 min 55s","2 min","2 min 05s","2 min 10s","2 min 15s","2 min 20s","2 min 25s","2 min 30s","2 min 35s","2 min 40s","2 min 45s","2 min 50s","2 min 55s","3 min","3 min 05s","3 min 10s","3 min 15s","3 min 20s","3 min 25s","3 min 30s","3 min 35s","3 min 40s","3 min 45s","3 min 50s","3 min 55s","4 min"];
 const BOB_COLUMNS = [
@@ -514,8 +262,7 @@ async function confirmAndSendGmail() {
     const banner = document.getElementById('report-success-banner');
     if (banner) {
       banner.style.display = 'block';
-      banner.innerHTML = '<div><b>✅ Salvo! Relatório enviado para ' + REPORT_RECIPIENT + '!</b> (' + nowStr + ' - ' + pendingReportChanges.length + ' alterações em 1 e-mail)</div>' +
-        '<button type="button" class="btn btn-blue" style="width:100%;margin-top:6px;" onclick="openCodeModal()">Copiar Códigos Atualizados (HTML / Script / Style)</button>';
+      banner.innerHTML = '<div><b>✅ Salvo! Relatório enviado para ' + REPORT_RECIPIENT + '!</b> (' + nowStr + ' - ' + pendingReportChanges.length + ' alterações em 1 e-mail)</div>';
     }
     closeLotConfirmModal(); renderAll();
   } catch (err) {
@@ -533,35 +280,23 @@ function updateLotEditUI() {
       '<div style="display:flex;gap:6px;margin-top:6px;"><button type="button" class="btn btn-outline" style="flex:1;" onclick="cancelLotEditMode()">Cancelar</button><button type="button" class="btn btn-blue" style="flex:1;" onclick="saveAllLotEdits()">Salvar Lotes</button></div>';
   } else { bar.style.display = 'none'; }
 }
-let currentCodeTab = 'html';
-async function buildFullStandaloneScriptSource() {
-  const updatedCatalogText = JSON.stringify(getCatalog(), null, 2);
-  try { const res = await fetch('script.js?t=' + Date.now(), { cache: 'no-store' }); if (res.ok) { const text = await res.text(); return text.replace(/const BASE_CATALOG = \[[\s\S]*?\];/, 'const BASE_CATALOG = ' + updatedCatalogText + ';'); } } catch (_) {}
-  return 'const BASE_CATALOG = ' + updatedCatalogText + ';';
-}
-function openCodeModal() { document.getElementById('code-modal').style.display = 'flex'; switchCodeTab(currentCodeTab); }
-function closeCodeModal() { document.getElementById('code-modal').style.display = 'none'; }
-async function switchCodeTab(tab) {
-  currentCodeTab = tab;
-  ['html','js','css'].forEach((t) => { const el = document.getElementById('tab-' + t); if (el) { el.classList.toggle('btn-blue', t === tab); el.classList.toggle('btn-outline', t !== tab); } });
-  const ta = document.getElementById('code-modal-textarea');
-  const bust = '?t=' + Date.now();
-  if (tab === 'html') {
-    try { const res = await fetch('index-source.html' + bust, { cache: 'no-store' }); if (res.ok) { ta.value = await res.text(); return; } } catch (_) {}
-    try { const res = await fetch('index.html' + bust, { cache: 'no-store' }); if (res.ok) { ta.value = (await res.text()).replace(/<script type="module" src="\/@vite\/client"><\/script>\s*/g, ''); return; } } catch (_) {}
-    ta.value = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-  }
-  if (tab === 'js') { ta.value = 'Carregando script.js atualizado...'; ta.value = await buildFullStandaloneScriptSource(); }
-  if (tab === 'css') { try { const res = await fetch('style.css' + bust, { cache: 'no-store' }); if (res.ok) { ta.value = await res.text(); return; } } catch (_) {} ta.value = Array.from(document.styleSheets).map((s) => { try { return Array.from(s.cssRules || []).map((r) => r.cssText).join('\n'); } catch (_) { return ''; } }).filter(Boolean).join('\n'); }
-}
-function copyCurrentCode() {
-  const ta = document.getElementById('code-modal-textarea');
-  navigator.clipboard.writeText(ta.value || '');
-  const btn = document.getElementById('copy-code-btn');
-  if (btn) {
-    btn.textContent = '✅ Copiado!';
-    setTimeout(() => { btn.textContent = 'Copiar Código'; }, 2000);
-  }
+function loadExternalScript(src) {
+  return new Promise((resolve, reject) => {
+    const existing = document.querySelector('script[data-ext-src="' + src + '"]');
+    if (existing) {
+      if (existing.dataset.loaded === 'true') { resolve(); return; }
+      existing.addEventListener('load', () => resolve(), { once: true });
+      existing.addEventListener('error', () => reject(new Error('Falha ao carregar ' + src)), { once: true });
+      return;
+    }
+    const s = document.createElement('script');
+    s.src = src;
+    s.async = true;
+    s.dataset.extSrc = src;
+    s.onload = () => { s.dataset.loaded = 'true'; resolve(); };
+    s.onerror = () => reject(new Error('Falha ao carregar ' + src));
+    document.head.appendChild(s);
+  });
 }
 function syncAll() {
   const maq = document.getElementById('maquina').value;
@@ -818,7 +553,84 @@ function loadState() {
     if (saved.inspectionValues && typeof saved.inspectionValues === 'object') Object.assign(inspectionValues, saved.inspectionValues);
   } catch (_) {}
 }
-function exportBackupJson() { saveState(); const blob = new Blob([localStorage.getItem('acetech_standalone_v1') || '{}'], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Backup_' + getPdfTitle() + '.json'; a.click(); }
+async function exportSavedPdf() {
+  saveState();
+  const btn = document.getElementById('export-pdf-btn');
+  if (btn) { btn.disabled = true; btn.textContent = 'Gerando PDF...'; }
+  try {
+    if (!window.html2canvas) {
+      await loadExternalScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+    }
+    if (!window.jspdf || !window.jspdf.jsPDF) {
+      await loadExternalScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+    }
+    const frontEl = document.querySelector('.print-page-front');
+    const backEl = document.querySelector('.print-page-back');
+    if (!frontEl || !backEl || !window.html2canvas || !window.jspdf || !window.jspdf.jsPDF) {
+      savePdfSheet();
+      return;
+    }
+
+    const liveInputs = Array.from(document.querySelectorAll('input'));
+    const liveSelects = Array.from(document.querySelectorAll('select'));
+
+    const prepareClone = (clonedDoc) => {
+      clonedDoc.body.classList.remove('dark');
+      clonedDoc.body.classList.add('pdf-export-mode');
+
+      const clonedInputs = Array.from(clonedDoc.querySelectorAll('input'));
+      clonedInputs.forEach((inp, idx) => {
+        const live = liveInputs[idx];
+        let val = live ? (live.value || '') : (inp.value || '');
+        if (inp.type === 'date' && val && /^\d{4}-\d{2}-\d{2}$/.test(val)) {
+          val = val.split('-').reverse().join('/');
+        }
+        const span = clonedDoc.createElement('span');
+        span.className = 'pdf-text-span';
+        span.textContent = val;
+        if (inp.style && inp.style.textAlign) span.style.textAlign = inp.style.textAlign;
+        else if (inp.closest && inp.closest('.verso-process-table, .front-ink-table, .hora-data-cell')) span.style.textAlign = 'center';
+        inp.replaceWith(span);
+      });
+
+      const clonedSelects = Array.from(clonedDoc.querySelectorAll('select'));
+      clonedSelects.forEach((sel, idx) => {
+        const live = liveSelects[idx];
+        const text = live && live.selectedIndex >= 0 ? (live.options[live.selectedIndex]?.text || '') : '';
+        const span = clonedDoc.createElement('span');
+        span.className = 'pdf-text-span';
+        span.textContent = text === 'Sel.' ? '' : text;
+        sel.replaceWith(span);
+      });
+    };
+
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+
+    const canvasFront = await window.html2canvas(frontEl, {
+      scale: 2,
+      useCORS: true,
+      backgroundColor: '#ffffff',
+      onclone: prepareClone
+    });
+    pdf.addImage(canvasFront.toDataURL('image/png'), 'PNG', 0, 0, 297, 210);
+
+    const canvasBack = await window.html2canvas(backEl, {
+      scale: 2,
+      useCORS: true,
+      backgroundColor: '#ffffff',
+      onclone: prepareClone
+    });
+    pdf.addPage('a4', 'landscape');
+    pdf.addImage(canvasBack.toDataURL('image/png'), 'PNG', 0, 0, 297, 210);
+
+    pdf.save(getPdfTitle() + '.pdf');
+  } catch (_) {
+    savePdfSheet();
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Exportar PDF Salvo'; }
+  }
+}
 function toggleDarkMode() { document.body.classList.toggle('dark'); document.getElementById('theme-btn').textContent = document.body.classList.contains('dark') ? 'Modo Claro' : 'Modo Noturno'; }
 function clearAllSheet() {
   stations.forEach((_, i) => { stations[i] = createEmptyStation(i + 1); });
