@@ -260,6 +260,7 @@
           </div>
         </div>
 
+        <!-- ITENS DE CONTROLE - TABELA ÚNICA, 1 AO 12, SEM DUPLICAR -->
         <table class="verso-inspection">
           <colgroup>
             <col style="width:2.5%;" />
@@ -277,6 +278,36 @@
           </colgroup>
           <thead id="verso-inspection-head"></thead>
           <tbody id="verso-inspection-rows"></tbody>
+        </table>
+
+        <!-- APROVAÇÃO - TABELA SEPARADA, NÃO USA ITENS DE CONTROLE -->
+        <div class="verso-title" style="margin-top:4px;">APROVAÇÃO</div>
+        <table class="verso-aprovacao">
+          <colgroup>
+            <col style="width:15%;" />
+            <col style="width:15%;" />
+            <col style="width:40%;" />
+            <col style="width:15%;" />
+            <col style="width:15%;" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th>HORA</th>
+              <th>DATA</th>
+              <th>ASSINATURA RESPONSÁVEL PELA LIBERAÇÃO</th>
+              <th>LÍDER</th>
+              <th>OPERADOR</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><input id="ap-hora" oninput="saveState()" /></td>
+              <td><input id="ap-data" type="date" oninput="saveState()" /></td>
+              <td class="aprovacao-sign-cell"></td>
+              <td><input id="ap-lider" oninput="saveState()" /></td>
+              <td><input id="ap-operador" oninput="saveState()" /></td>
+            </tr>
+          </tbody>
         </table>
 
         <div class="credit-bar no-print">
