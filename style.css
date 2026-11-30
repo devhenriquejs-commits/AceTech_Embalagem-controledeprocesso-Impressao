@@ -155,10 +155,10 @@ body.dark .quick-print-label { color: #cbd5e1; }
   .sheet-front td input, .sheet-front td select { min-height: 22px !important; }
   .sheet-front .sign-line { height: 18px !important; }
 
-  /* VERSO = 1 FOLHA SÓ - COM SEUS PIXELS */
+  /* VERSO = 1 FOLHA SÓ */
   .sheet-back {
     width: 297mm !important; height: 209mm !important;
-    margin: 0 !important; padding: 1mm 4mm 1mm 4mm !important;
+    margin: 0 !important; padding: 0.5mm 3mm 0.5mm 3mm !important;
     box-sizing: border-box !important; overflow: hidden !important;
     display: flex !important; flex-direction: column !important; justify-content: flex-start !important;
     gap: 0 !important;
@@ -168,49 +168,51 @@ body.dark .quick-print-label { color: #cbd5e1; }
   body.print-only-front .sheet-back { display: none !important; }
   body.print-only-back .sheet-front { display: none !important; }
 
-  /* VERSO - PROCESSO - ALTURA 14px */
-  .sheet-back .verso-title { font-size: 10px !important; padding: 0 !important; }
+  /* VERSO - CONTROLE DE PROCESSO - AGORA DO TAMANHO DOS ITENS, UM POUQUINHO MAIOR */
+  .sheet-back .verso-title { font-size: 11px !important; padding: 1px 0 !important; line-height: 1.2 !important; }
+  .sheet-back .verso-process-grid { gap: 3px !important; }
   .sheet-back .verso-process-grid th, .sheet-back .verso-process-grid td {
-    font-size: 9px !important;
+    font-size: 11px !important;
     padding: 0 3px !important;
-    line-height: 1.05 !important;
-    height: 14px !important;
+    line-height: 1.1 !important;
+    height: 20px !important;
   }
   .sheet-back .verso-process-grid input {
-    font-size: 9px !important;
-    height: 14px !important;
-    min-height: 14px !important;
+    font-size: 11px !important;
+    height: 20px !important;
+    min-height: 20px !important;
     padding: 0 2px !important;
   }
-  .sheet-back .verso-mid-bar { font-size: 9px !important; padding: 0 6px !important; }
+  .sheet-back .verso-mid-bar { font-size: 10px !important; padding: 1px 6px !important; }
 
   /* VERSO - CABEÇALHO DA INSPEÇÃO */
   .sheet-back .verso-inspection { break-before: auto !important; page-break-before: auto !important; break-inside: auto !important; page-break-inside: auto !important; display: block !important; }
   .sheet-back .verso-inspection th {
-    font-size: 9px !important;
-    padding: 0 3px !important;
-    line-height: 1.05 !important;
-  }
-
-  /* VERSO - ITENS DO 1 AO 12 - ALTURA 18px */
-  .sheet-back .verso-inspection td {
     font-size: 10px !important;
     padding: 0 3px !important;
     line-height: 1.1 !important;
     height: 18px !important;
   }
+
+  /* VERSO - ITENS DO 1 AO 12 - AUMENTADO BEM POUQUINHO: 18px -> 19px */
+  .sheet-back .verso-inspection td {
+    font-size: 11px !important;
+    padding: 0 3px !important;
+    line-height: 1.1 !important;
+    height: 19px !important;
+  }
   .sheet-back .verso-inspection td:first-child {
-    font-size: 10.5px !important;
+    font-size: 11.5px !important;
     font-weight: 700 !important;
     text-align: center !important;
   }
   .sheet-back .verso-inspection td:nth-child(2) {
-    font-size: 10px !important;
+    font-size: 11px !important;
     font-weight: 700 !important;
   }
-  .sheet-back .hora-data-label { background: #f8fafc !important; color: #0f172a !important; font-size: 8.5px !important; padding: 0 2px !important; }
-  .sheet-back .hora-data-input { color: #0f172a !important; font-size: 9px !important; height: 14px !important; min-height: 14px !important; }
-  .sheet-back .bob-btn { font-size: 9px !important; padding: 0 1px !important; }
-  .sheet-back .bob-free-input { font-size: 9px !important; min-height: 14px !important; }
-  .sheet-back .aprovacao-sign-cell { height: 14px !important; }
+  .sheet-back .hora-data-label { background: #f8fafc !important; color: #0f172a !important; font-size: 9px !important; padding: 0 2px !important; }
+  .sheet-back .hora-data-input { color: #0f172a !important; font-size: 10px !important; height: 16px !important; min-height: 16px !important; }
+  .sheet-back .bob-btn { font-size: 10px !important; padding: 0 1px !important; }
+  .sheet-back .bob-free-input { font-size: 10px !important; min-height: 16px !important; }
+  .sheet-back .aprovacao-sign-cell { height: 16px !important; }
 }
