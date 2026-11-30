@@ -124,34 +124,6 @@
           <tbody id="main-rows"></tbody>
         </table>
 
-        <div class="section-subtitle">Registro de Alteração (Caso haja ajuste)</div>
-        <div class="grid-2">
-          <table>
-            <thead>
-              <tr>
-                <th style="width:32px;text-align:center;">Est.</th>
-                <th>Cor</th>
-                <th style="width:20%;text-align:center;">Delta</th>
-                <th style="width:22%;text-align:center;">Viscosidade</th>
-                <th style="width:22%;text-align:center;">Secagem</th>
-              </tr>
-            </thead>
-            <tbody id="alt-left"></tbody>
-          </table>
-          <table>
-            <thead>
-              <tr>
-                <th style="width:32px;text-align:center;">Est.</th>
-                <th>Cor</th>
-                <th style="width:20%;text-align:center;">Delta</th>
-                <th style="width:22%;text-align:center;">Viscosidade</th>
-                <th style="width:22%;text-align:center;">Secagem</th>
-              </tr>
-            </thead>
-            <tbody id="alt-right"></tbody>
-          </table>
-        </div>
-
         <div class="grid-2 timing-box">
           <div class="timing-card">
             <div class="timing-row">
@@ -325,14 +297,10 @@
           <button type="button" class="btn btn-outline" id="edit-lots-btn" onclick="toggleLotEditMode()">Alterar Lotes</button>
         </div>
       </div>
-
-      <!-- Conexão obrigatória com Gmail para alterar lotes ou adicionar novas tintas -->
       <div id="gmail-box" class="gmail-box"></div>
       <div id="report-success-banner" class="report-banner" style="display:none;"></div>
-
       <div id="lot-bulk-bar" class="lot-bulk-bar" style="display:none;"></div>
       <div id="add-ink-bar" class="lot-bulk-bar" style="display:none;"></div>
-
       <div class="quick-print-box">
         <div class="quick-print-label">Impressão Rápida (Página Única)</div>
         <div class="quick-print-grid">
@@ -348,7 +316,6 @@
     </aside>
   </main>
 
-  <!-- Modal de Confirmação antes de enviar relatório via Gmail -->
   <div id="lot-confirm-modal" class="code-modal-backdrop no-print" style="display:none;">
     <div class="code-modal-card" style="max-width:560px;">
       <div class="code-modal-head">
@@ -363,7 +330,6 @@
     </div>
   </div>
 
-  <!-- Modal para copiar HTML, Script e Style atualizados -->
   <div id="code-modal" class="code-modal-backdrop no-print" style="display:none;">
     <div class="code-modal-card">
       <div class="code-modal-head">
