@@ -65,6 +65,7 @@ tr.active-row { background: #eff6ff; }
 .verso-process-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: 6px; }
 .verso-mid-bar { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid #334155; padding: 3px 6px; font-size: 9.5px; }
 .verso-inspection th, .verso-inspection td { border: 1px solid #334155; font-size: 8px; padding: 2px 3px; }
+.verso-aprovacao th, .verso-aprovacao td { border: 1px solid #334155; font-size: 8px; padding: 2px 3px; }
 .subband-th { background: #e2e8f0; color: #0f172a; font-weight: 700; text-align: center; }
 .subband-mm { background: #f8fafc; color: #0f172a; font-weight: 700; text-align: center; }
 .hora-data-label { background: #1e293b; color: #fff; font-size: 7px; font-weight: 700; padding: 1px 3px; }
@@ -139,7 +140,7 @@ body.dark .quick-print-label { color: #cbd5e1; }
     width: 297mm !important; max-width: none !important;
   }
 
-  /* FRENTE E VERSO COM BEIRADA BRANCA DE 5mm EM VOLTA - NÃO COLA NA BORDA, NÃO CORTA */
+  /* FRENTE E VERSO COM BEIRADA BRANCA DE 5mm - SEM CORTAR */
   .sheet-front {
     width: 287mm !important; height: 200mm !important;
     margin: 5mm auto 5mm auto !important; padding: 4mm 4mm 3mm 4mm !important;
@@ -209,6 +210,19 @@ body.dark .quick-print-label { color: #cbd5e1; }
   .sheet-back .verso-inspection td:nth-child(2) {
     font-size: 11px !important;
     font-weight: 700 !important;
+  }
+
+  /* VERSO - APROVAÇÃO - SEM DUPLICAR O ITENS DE CONTROLE */
+  .sheet-back .verso-aprovacao th {
+    font-size: 10px !important;
+    padding: 0 3px !important;
+    line-height: 1.1 !important;
+    height: 18px !important;
+  }
+  .sheet-back .verso-aprovacao td {
+    font-size: 11px !important;
+    padding: 0 3px !important;
+    height: 19px !important;
   }
   .sheet-back .hora-data-label { background: #f8fafc !important; color: #0f172a !important; font-size: 9px !important; padding: 0 2px !important; }
   .sheet-back .hora-data-input { color: #0f172a !important; font-size: 10px !important; height: 16px !important; min-height: 16px !important; }
