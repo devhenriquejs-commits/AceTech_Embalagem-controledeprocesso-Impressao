@@ -149,17 +149,16 @@ body.dark .quick-print-label { color: #cbd5e1; }
     break-inside: avoid !important; page-break-inside: avoid !important;
   }
 
-  /* VERSO = SEMPRE APARECE, DEIXA CRESCER PARA 2 PÁGINAS SE PRECISAR */
+  /* VERSO = SEMPRE APARECE, BLOCK PRA QUEBRA FUNCIONAR */
   .sheet-back {
     width: 297mm !important; height: auto !important; min-height: 209mm !important;
     margin: 0 !important; padding: 4mm 5mm !important;
     box-sizing: border-box !important; overflow: visible !important;
-    display: flex !important; flex-direction: column !important;
+    display: block !important;
     break-inside: auto !important; page-break-inside: auto !important;
     page-break-after: auto !important; break-after: auto !important;
   }
 
-  /* SÓ ESCONDE SE VOCÊ CLICAR EM "SÓ FRENTE" OU "SÓ VERSO" */
   body.print-only-front .sheet-back { display: none !important; }
   body.print-only-front .sheet-front { page-break-after: auto !important; break-after: auto !important; }
   body.print-only-back .sheet-front { display: none !important; }
@@ -184,8 +183,7 @@ body.dark .quick-print-label { color: #cbd5e1; }
   .verso-process-grid th, .verso-process-grid td { font-size: 12.5px !important; padding: 5px 4px !important; line-height: 1.35 !important; }
   .verso-process-grid input { font-size: 12.5px !important; height: 24px !important; }
   .verso-mid-bar { padding: 6px 8px !important; font-size: 13px !important; }
-  /* INSPEÇÃO VAI PARA A PRÓXIMA PÁGINA, COM LETRA GRANDE, SEM ESPREMER */
-  .verso-inspection { break-before: page !important; page-break-before: always !important; }
+  .verso-inspection { break-before: page !important; page-break-before: always !important; display: block !important; }
   .verso-inspection th, .verso-inspection td { font-size: 12.5px !important; padding: 6px 4px !important; line-height: 1.4 !important; }
   .verso-inspection td.insp-cell { height: 28px !important; }
   .hora-data-label { background: #f8fafc !important; color: #0f172a !important; font-size: 11px !important; }
