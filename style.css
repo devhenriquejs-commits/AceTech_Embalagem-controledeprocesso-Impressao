@@ -19,57 +19,43 @@
     width: 297mm !important; height: 209mm !important;
     margin: 0 !important; padding: 4mm 5mm !important;
     box-sizing: border-box !important; overflow: hidden !important;
-    display: flex !important; flex-direction: column !important; justify-content: space-between !important;
+    display: flex !important; flex-direction: column !important;
     page-break-after: always !important; break-after: page !important;
-    break-inside: avoid !important; page-break-inside: avoid !important;
   }
 
-  /* VERSO = 1 FOLHA SÓ, GRANDE, SEM QUEBRAR */
+  /* VERSO = 1 FOLHA SÓ - SEM EMPURRAR PRA OUTRA */
   .sheet-back {
     width: 297mm !important; height: 209mm !important;
-    margin: 0 !important; padding: 2.5mm 5mm !important;
+    margin: 0 !important; padding: 3mm 5mm !important;
     box-sizing: border-box !important; overflow: hidden !important;
-    display: flex !important; flex-direction: column !important; justify-content: space-between !important;
+    display: flex !important; flex-direction: column !important;
     gap: 2px !important;
-    break-inside: avoid !important; page-break-inside: avoid !important;
-    page-break-after: auto !important; break-after: auto !important;
+    break-inside: auto !important; page-break-inside: auto !important;
   }
 
   body.print-only-front .sheet-back { display: none !important; }
-  body.print-only-front .sheet-front { page-break-after: auto !important; break-after: auto !important; }
   body.print-only-back .sheet-front { display: none !important; }
-  body.print-only-back .sheet-back { page-break-after: auto !important; break-after: auto !important; }
 
   /* FRENTE */
-  .sheet-head { padding-bottom: 4px !important; }
-  .brand-kicker { font-size: 11px !important; }
   .sheet-head h2 { font-size: 20px !important; }
-  .head-summary { font-size: 13px !important; }
-  label { font-size: 11px !important; margin-bottom: 2px !important; }
-  input, select { border: none !important; background: transparent !important; appearance: none !important; -webkit-appearance: none !important; padding: 3px 2px !important; font-size: 13.5px !important; line-height: 1.35 !important; min-height: 24px !important; }
-  input::placeholder { color: transparent !important; }
-  th { font-size: 11.5px !important; padding: 5px 4px !important; line-height: 1.3 !important; }
-  td { font-size: 13px !important; padding: 5px 4px !important; line-height: 1.35 !important; }
-  .section-subtitle { font-size: 12px !important; }
+  label { font-size: 11px !important; }
+  input, select { font-size: 13.5px !important; padding: 3px 2px !important; }
+  th { font-size: 11.5px !important; padding: 5px 4px !important; }
+  td { font-size: 13px !important; padding: 5px 4px !important; }
   .sign-line { height: 28px !important; }
-  .sign-box span { font-size: 11px !important; }
 
-  /* VERSO - GRANDE E CABENDO EM 1 FOLHA */
+  /* VERSO - LETRA MAIOR QUE A ANTIGA, MAS QUE CABE */
   .verso-title { font-size: 13px !important; padding: 3px !important; }
-  .verso-process-grid { gap: 3px !important; }
-  .verso-process-grid th, .verso-process-grid td { font-size: 12px !important; padding: 2px 3px !important; line-height: 1.2 !important; }
-  .verso-process-grid input { font-size: 12px !important; height: 22px !important; min-height: 22px !important; padding: 1px 2px !important; }
-  .verso-mid-bar { padding: 3px 6px !important; font-size: 12px !important; margin: 0 !important; }
+  .verso-process-grid th, .verso-process-grid td { font-size: 11px !important; padding: 2px 3px !important; line-height: 1.2 !important; }
+  .verso-process-grid input { font-size: 11px !important; height: 20px !important; }
+  .verso-mid-bar { font-size: 11px !important; padding: 3px 6px !important; }
 
-  /* NUNCA QUEBRA - FICA TUDO NA MESMA FOLHA */
-  .verso-inspection { break-before: auto !important; page-break-before: auto !important; break-inside: avoid !important; display: block !important; flex: 1 !important; }
-  .verso-inspection table { height: 100% !important; }
-  .verso-inspection th, .verso-inspection td { font-size: 12px !important; padding: 2px 3px !important; line-height: 1.2 !important; }
-  .verso-inspection td.insp-cell { height: auto !important; }
-  .hora-data-label { background: #f8fafc !important; color: #0f172a !important; font-size: 11px !important; padding: 1px 2px !important; }
-  .hora-data-cell { background: #fff !important; height: 22px !important; }
-  .hora-data-input { color: #0f172a !important; background: transparent !important; font-size: 12px !important; height: 20px !important; min-height: 20px !important; padding: 1px !important; }
-  .bob-btn { font-size: 11.5px !important; padding: 3px 1px !important; }
-  .bob-free-input { font-size: 12px !important; min-height: 20px !important; }
+  /* AQUI TAVA O ERRO - TIREI O AVOID QUE TAVA CRIANDO A 3ª FOLHA */
+  .verso-inspection { break-before: auto !important; page-break-before: auto !important; break-inside: auto !important; page-break-inside: auto !important; display: block !important; }
+  .verso-inspection th, .verso-inspection td { font-size: 11px !important; padding: 2px 3px !important; line-height: 1.2 !important; }
+  .hora-data-label { background: #f8fafc !important; color: #0f172a !important; font-size: 10px !important; }
+  .hora-data-input { color: #0f172a !important; font-size: 11px !important; height: 20px !important; }
+  .bob-btn { font-size: 11px !important; padding: 3px 1px !important; }
+  .bob-free-input { font-size: 11px !important; }
   .aprovacao-sign-cell { height: 22px !important; }
 }
