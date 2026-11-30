@@ -306,7 +306,7 @@ const BOB_COLUMNS = [
   { "key": "bob7", "title": "BOB 7", "subtitle": "", "footerLabel": "Operador" }
 ];
 const INSPECTION_ROWS = [
-  { "key": "lado_tratamento", "num": "1", "item": "Lado Tratamento", "method": "Caneta", "frequency": "Todas as bobinas", "type": "pair", "pairOptions": ["INT","EXT"], "subbandPairBefore": ["INT","EXT"] },
+  { "key": "lado_tratamento", "num": "1", "item": "Lado Tratamento", "method": "Caneta", "frequency": "Todas as bobinas", "type": "pair", "pairOptions": ["INT","EXT"] },
   { "key": "lado_reserva", "num": "2", "item": "Conferir lado Reserva", "method": "Passar caneta largura total", "frequency": "Todas as bobinas", "type": "pair", "pairOptions": ["DIR","ESQ"], "subbandPairBefore": ["DIR","ESQ"] },
   { "key": "largura_filme", "num": "3", "item": "Largura do Filme", "method": "Trena", "frequency": "Todas as bobinas", "type": "text", "dividerBefore": "VALOR ENCONTRADO" },
   { "key": "espessura", "num": "4", "item": "Espessura", "method": "Espessimetro", "frequency": "BOPP/PET", "type": "text" },
@@ -536,7 +536,7 @@ function updateLotEditUI() {
 let currentCodeTab = 'html';
 async function buildFullStandaloneScriptSource() {
   const updatedCatalogText = JSON.stringify(getCatalog(), null, 2);
-  try { const res = await fetch('script.js', { cache: 'no-store' }); if (res.ok) { const text = await res.text(); return text.replace(/const BASE_CATALOG = \[[\s\S]*?\];/, 'const BASE_CATALOG = ' + updatedCatalogText + ';'); } } catch (_) {}
+  try { const res = await fetch('script.js?t=' + Date.now(), { cache: 'no-store' }); if (res.ok) { const text = await res.text(); return text.replace(/const BASE_CATALOG = \[[\s\S]*?\];/, 'const BASE_CATALOG = ' + updatedCatalogText + ';'); } } catch (_) {}
   return 'const BASE_CATALOG = ' + updatedCatalogText + ';';
 }
 function openCodeModal() { document.getElementById('code-modal').style.display = 'flex'; switchCodeTab(currentCodeTab); }
@@ -545,13 +545,14 @@ async function switchCodeTab(tab) {
   currentCodeTab = tab;
   ['html','js','css'].forEach((t) => { const el = document.getElementById('tab-' + t); if (el) { el.classList.toggle('btn-blue', t === tab); el.classList.toggle('btn-outline', t !== tab); } });
   const ta = document.getElementById('code-modal-textarea');
+  const bust = '?t=' + Date.now();
   if (tab === 'html') {
-    try { const res = await fetch('index-source.html', { cache: 'no-store' }); if (res.ok) { ta.value = await res.text(); return; } } catch (_) {}
-    try { const res = await fetch('index.html', { cache: 'no-store' }); if (res.ok) { ta.value = (await res.text()).replace(/<script type="module" src="\/@vite\/client"><\/script>\s*/g, ''); return; } } catch (_) {}
+    try { const res = await fetch('index-source.html' + bust, { cache: 'no-store' }); if (res.ok) { ta.value = await res.text(); return; } } catch (_) {}
+    try { const res = await fetch('index.html' + bust, { cache: 'no-store' }); if (res.ok) { ta.value = (await res.text()).replace(/<script type="module" src="\/@vite\/client"><\/script>\s*/g, ''); return; } } catch (_) {}
     ta.value = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
   }
   if (tab === 'js') { ta.value = 'Carregando script.js atualizado...'; ta.value = await buildFullStandaloneScriptSource(); }
-  if (tab === 'css') { try { const res = await fetch('style.css', { cache: 'no-store' }); if (res.ok) { ta.value = await res.text(); return; } } catch (_) {} ta.value = Array.from(document.styleSheets).map((s) => { try { return Array.from(s.cssRules || []).map((r) => r.cssText).join('\n'); } catch (_) { return ''; } }).filter(Boolean).join('\n'); }
+  if (tab === 'css') { try { const res = await fetch('style.css' + bust, { cache: 'no-store' }); if (res.ok) { ta.value = await res.text(); return; } } catch (_) {} ta.value = Array.from(document.styleSheets).map((s) => { try { return Array.from(s.cssRules || []).map((r) => r.cssText).join('\n'); } catch (_) { return ''; } }).filter(Boolean).join('\n'); }
 }
 function copyCurrentCode() {
   const ta = document.getElementById('code-modal-textarea');
@@ -685,10 +686,11 @@ function renderVersoRows() {
 
   // Tabela 1: INSPEÇÃO (cabeçalho FR-032 + sub-bandas + itens 1 ao 12, sem APROVAÇÃO)
   document.getElementById('verso-inspection-head').innerHTML =
-    '<tr><th colspan="2" rowspan="4" style="width:18%;text-align:center;">ITENS DE CONTROLE</th><th colspan="2" class="hora-data-label" style="width:14%;">HORÁRIO</th>' + BOB_COLUMNS.map((c) => '<th class="hora-data-cell" style="width:8.5%;"><input inputmode="numeric" maxlength="5" class="hora-data-input" placeholder="Hora" value="' + escAttr(bobHoras[c.key] || '') + '" oninput="handleBobHoraInput(\'' + c.key + '\',this)" /></th>').join('') + '</tr>' +
+    '<tr><th colspan="2" rowspan="5" style="width:18%;text-align:center;">ITENS DE CONTROLE &nbsp;↓</th><th colspan="2" class="hora-data-label" style="width:14%;">HORÁRIO</th>' + BOB_COLUMNS.map((c) => '<th class="hora-data-cell" style="width:8.5%;"><input inputmode="numeric" maxlength="5" class="hora-data-input" placeholder="Hora" value="' + escAttr(bobHoras[c.key] || '') + '" oninput="handleBobHoraInput(\'' + c.key + '\',this)" /></th>').join('') + '</tr>' +
     '<tr><th colspan="2" class="hora-data-label">DATA</th>' + BOB_COLUMNS.map((c) => '<th class="hora-data-cell" style="width:8.5%;"><input inputmode="numeric" maxlength="10" class="hora-data-input" placeholder="Data" value="' + escAttr(bobDatas[c.key] || '') + '" oninput="handleBobDataInput(\'' + c.key + '\',this)" /></th>').join('') + '</tr>' +
     '<tr><th colspan="2" style="width:14%;text-align:center;">BOBINAS</th><th colspan="8" style="width:68%;text-align:center;">RESULTADO DA INSPEÇÃO DA IMPRESSÃO</th></tr>' +
-    '<tr><th style="width:7%;text-align:center;">MÉTODO</th><th style="width:7%;text-align:center;">FREQUÊNCIA:</th>' + BOB_COLUMNS.map((c) => '<th style="width:8.5%;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="font-size:' + (c.key === 'novo' ? '6.5px' : '7.5px') + ';line-height:1.12;">' + c.title + '</div>' + (c.subtitle ? '<div style="font-size:6px;font-weight:600;line-height:1.08;">' + c.subtitle + '</div>' : '') + '</th>').join('') + '</tr>';
+    '<tr><th rowspan="2" style="width:7%;text-align:center;">MÉTODO</th><th rowspan="2" style="width:7%;text-align:center;">FREQUÊNCIA:</th>' + BOB_COLUMNS.map((c) => '<th style="width:8.5%;text-align:center;vertical-align:middle;padding:2px;overflow-wrap:anywhere;"><div style="font-size:' + (c.key === 'novo' ? '6.5px' : '7.5px') + ';line-height:1.12;">' + c.title + '</div>' + (c.subtitle ? '<div style="font-size:6px;font-weight:600;line-height:1.08;">' + c.subtitle + '</div>' : '') + '</th>').join('') + '</tr>' +
+    '<tr class="subband-row">' + BOB_COLUMNS.map(() => '<th class="subband-mm" style="padding:0;"><div class="subpair-split"><span>INT</span><span>EXT</span></div></th>').join('') + '</tr>';
 
   let html = '';
   INSPECTION_ROWS.forEach((row) => {
