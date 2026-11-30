@@ -169,18 +169,18 @@ body.dark .quick-print-label { color: #cbd5e1; }
   td { font-size: 13px !important; padding: 5px 4px !important; }
   .sign-line { height: 28px !important; }
 
-  /* PROCESSO - ALTURA 13px */
+  /* PROCESSO - ALTURA 14px */
   .verso-title { font-size: 10px !important; padding: 0 !important; }
   .verso-process-grid th, .verso-process-grid td {
     font-size: 9px !important;
     padding: 0 3px !important;
     line-height: 1.05 !important;
-    height: 13px !important;
+    height: 14px !important;
   }
   .verso-process-grid input {
     font-size: 9px !important;
-    height: 13px !important;
-    min-height: 13px !important;
+    height: 14px !important;
+    min-height: 14px !important;
     padding: 0 2px !important;
   }
   .verso-mid-bar { font-size: 9px !important; padding: 0 6px !important; }
@@ -193,12 +193,12 @@ body.dark .quick-print-label { color: #cbd5e1; }
     line-height: 1.05 !important;
   }
 
-  /* ITENS DO 1 AO 12 - ALTURA 13px */
+  /* ITENS DO 1 AO 12 - ALTURA 14px */
   .verso-inspection td {
     font-size: 10px !important;
     padding: 0 3px !important;
     line-height: 1.1 !important;
-    height: 13px !important;
+    height: 14px !important;
   }
   .verso-inspection td:first-child {
     font-size: 10.5px !important;
@@ -210,8 +210,8 @@ body.dark .quick-print-label { color: #cbd5e1; }
     font-weight: 700 !important;
   }
   .hora-data-label { background: #f8fafc !important; color: #0f172a !important; font-size: 8.5px !important; padding: 0 2px !important; }
-  .hora-data-input { color: #0f172a !important; font-size: 9px !important; height: 13px !important; min-height: 13px !important; }
+  .hora-data-input { color: #0f172a !important; font-size: 9px !important; height: 14px !important; min-height: 14px !important; }
   .bob-btn { font-size: 9px !important; padding: 0 1px !important; }
-  .bob-free-input { font-size: 9px !important; min-height: 13px !important; }
-  .aprovacao-sign-cell { height: 13px !important; }
+  .bob-free-input { font-size: 9px !important; min-height: 14px !important; }
+  .aprovacao-sign-cell { height: 14px !important; }
 }
