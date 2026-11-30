@@ -193,12 +193,12 @@ body.dark .quick-print-label { color: #cbd5e1; }
     line-height: 1.05 !important;
   }
 
-  /* ITENS DO 1 AO 12 - ALTURA 15.5px */
+  /* ITENS DO 1 AO 12 - ALTURA 18px */
   .verso-inspection td {
     font-size: 10px !important;
     padding: 0 3px !important;
     line-height: 1.1 !important;
-    height: 15.5px !important;
+    height: 18px !important;
   }
   .verso-inspection td:first-child {
     font-size: 10.5px !important;
