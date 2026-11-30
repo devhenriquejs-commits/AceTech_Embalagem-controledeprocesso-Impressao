@@ -124,26 +124,50 @@ body.dark .quick-print-label { color: #cbd5e1; }
 @media (max-width: 1024px) { .layout { grid-template-columns: 1fr; } }
 
 @media print {
-  @page { size: A4 landscape; margin: 0; }
-  html, body { width: 297mm !important; height: 210mm !important; margin: 0 !important; padding: 0 !important; background: #fff !important; overflow: hidden !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-  .no-print, .credit-bar, #intro-overlay { display: none !important; }
-  .print-only, .sec-print { display: block !important; }
-  .layout, .sheets-stack { display: block !important; margin: 0 !important; padding: 0 !important; width: 100% !important; max-width: 100% !important; }
+  @page {
+    size: 297mm 210mm;
+    margin: 0;
+  }
 
-  /* CADA FOLHA = EXATAMENTE 1 PÁGINA A4 PAISAGEM */
+  html, body {
+    width: 297mm !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .no-print, .credit-bar, #intro-overlay, .panel, .toolbar {
+    display: none !important;
+  }
+
+  .print-only, .sec-print { display: block !important; }
+
+  .layout, .sheets-stack {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 297mm !important;
+    max-width: none !important;
+  }
+
+  /* CADA FOLHA = 1 PÁGINA, SEM CORTAR */
   .sheet {
     width: 297mm !important;
-    height: 210mm !important;
-    max-height: 210mm !important;
+    height: 209mm !important;
     margin: 0 !important;
     padding: 4mm 5mm !important;
     gap: 2px !important;
     border: none !important;
-    overflow: hidden !important;
     box-sizing: border-box !important;
+    overflow: hidden !important;
     break-inside: avoid !important;
     page-break-inside: avoid !important;
   }
+
   .sheet-front { page-break-after: always !important; break-after: page !important; }
   .sheet-back { page-break-after: auto !important; break-after: auto !important; }
 
@@ -152,18 +176,21 @@ body.dark .quick-print-label { color: #cbd5e1; }
   body.print-only-back .sheet-front { display: none !important; }
   body.print-only-back .sheet-back { page-break-after: auto !important; break-after: auto !important; }
 
-  /* resto igual ao seu - mantém as fontes pequenas */
+  /* suas fontes pequenas - mantém igual */
   .sheet-head { padding-bottom: 3px !important; }
   .brand-kicker { font-size: 7.5px !important; }
   .sheet-head h2 { font-size: 13px !important; }
+  .head-summary { font-size: 9px !important; }
   label { font-size: 7.5px !important; margin-bottom: 1px !important; }
-  input, select { border: none !important; background: transparent !important; appearance: none !important; padding: 1px 0 !important; font-size: 9.5px !important; line-height: 1.15 !important; }
+  input, select { border: none !important; background: transparent !important; appearance: none !important; -webkit-appearance: none !important; padding: 1px 0 !important; font-size: 9.5px !important; line-height: 1.15 !important; min-height: 0 !important; }
   input::placeholder { color: transparent !important; }
-  th { font-size: 7.8px !important; padding: 2px 3px !important; }
-  td { font-size: 8.5px !important; padding: 1.5px 3px !important; }
+  th { font-size: 7.8px !important; padding: 2px 3px !important; line-height: 1.1 !important; }
+  td { font-size: 8.5px !important; padding: 1.5px 3px !important; line-height: 1.1 !important; }
   .verso-process-grid th, .verso-process-grid td { font-size: 7.2px !important; padding: 1.5px 2.5px !important; }
   .verso-inspection th, .verso-inspection td { font-size: 6.8px !important; padding: 1px 2px !important; }
   .hora-data-label { background: #f8fafc !important; color: #0f172a !important; }
   .hora-data-cell { background: #fff !important; }
   .hora-data-input { color: #0f172a !important; background: transparent !important; }
+  .verso-title { font-size: 9.5px !important; padding: 2px 4px !important; }
+  .sign-line { height: 12px !important; }
 }
