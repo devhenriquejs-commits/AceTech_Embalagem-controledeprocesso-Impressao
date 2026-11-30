@@ -8,7 +8,7 @@
   <meta property="og:title" content="ACETECH EMBALAGENS — Controle de Processo e Inspeção - Impressão" />
   <meta property="og:description" content="Planilha FR-032 Rev.09 de controle de processo, acompanhamento casa de tinta e inspeção de impressão (frente e verso A4 paisagem) para ACETECH Embalagens." />
   <meta property="og:type" content="website" />
-  <link rel="stylesheet" href="style.css?v=20261133" />
+  <link rel="stylesheet" href="style.css?v=20261134" />
 </head>
 <body>
   <div id="intro-overlay" class="intro-overlay">
@@ -45,10 +45,9 @@
       <button type="button" class="btn btn-blue" onclick="savePdfSheet()">Salvar PDF / Imprimir</button>
       <button type="button" class="btn btn-outline" onclick="printSheet('front')">Imprimir Frente</button>
       <button type="button" class="btn btn-outline" onclick="printSheet('back')">Imprimir Verso</button>
-      <button type="button" class="btn btn-outline" onclick="exportBackupJson()">Backup JSON</button>
+      <button type="button" id="export-pdf-btn" class="btn btn-outline" onclick="exportSavedPdf()">Exportar PDF Salvo</button>
       <button type="button" id="theme-btn" class="btn btn-outline" onclick="toggleDarkMode()">Modo Noturno</button>
       <button type="button" class="btn btn-outline" onclick="clearAllSheet()">Limpar Planilha</button>
-      <button type="button" class="btn btn-blue" onclick="openCodeModal()">Copiar Códigos Atualizados</button>
     </div>
   </header>
 
@@ -341,7 +340,6 @@
           <button type="button" class="btn btn-outline" onclick="applyCmyk('WIKOFF')">CMYK Wikoff</button>
           <button type="button" id="edit-lots-btn" class="btn btn-outline" onclick="toggleLotEditMode()">Alterar Lotes</button>
           <button type="button" class="btn btn-outline" onclick="toggleAddInkForm()">+ Nova Tinta</button>
-          <button type="button" class="btn btn-blue" style="grid-column:span 2;" onclick="openCodeModal()">Copiar Códigos Atualizados</button>
         </div>
       </div>
 
@@ -369,22 +367,6 @@
     </div>
   </div>
 
-  <div id="code-modal" class="code-modal-backdrop no-print" style="display:none;">
-    <div class="code-modal-card">
-      <div class="code-modal-head">
-        <strong>Códigos Atualizados</strong>
-        <button type="button" class="btn btn-outline" onclick="closeCodeModal()">Fechar</button>
-      </div>
-      <div class="code-modal-tabs">
-        <button type="button" id="tab-html" class="btn btn-blue" onclick="switchCodeTab('html')">index.html</button>
-        <button type="button" id="tab-js" class="btn btn-outline" onclick="switchCodeTab('js')">script.js</button>
-        <button type="button" id="tab-css" class="btn btn-outline" onclick="switchCodeTab('css')">style.css</button>
-        <button type="button" id="copy-code-btn" class="btn btn-blue" style="margin-left:auto;" onclick="copyCurrentCode()">Copiar Código</button>
-      </div>
-      <textarea id="code-modal-textarea" class="code-modal-textarea" readonly></textarea>
-    </div>
-  </div>
-
-  <script src="script.js?v=20261133"></script>
+  <script src="script.js?v=20261134"></script>
 </body>
 </html>
