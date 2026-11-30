@@ -124,73 +124,76 @@ body.dark .quick-print-label { color: #cbd5e1; }
 @media (max-width: 1024px) { .layout { grid-template-columns: 1fr; } }
 
 @media print {
-  @page {
-    size: 297mm 210mm;
-    margin: 0;
-  }
+  @page { size: 297mm 210mm; margin: 0; }
 
   html, body {
-    width: 297mm !important;
-    height: auto !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    background: #fff !important;
-    overflow: visible !important;
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
+    width: 297mm !important; height: auto !important;
+    margin: 0 !important; padding: 0 !important;
+    background: #fff !important; overflow: visible !important;
+    -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
   }
-
-  .no-print, .credit-bar, #intro-overlay, .panel, .toolbar {
-    display: none !important;
-  }
-
+  .no-print, .credit-bar, #intro-overlay, .panel, .toolbar { display: none !important; }
   .print-only, .sec-print { display: block !important; }
-
   .layout, .sheets-stack {
-    display: block !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    width: 297mm !important;
-    max-width: none !important;
+    display: block !important; margin: 0 !important; padding: 0 !important;
+    width: 297mm !important; max-width: none !important;
   }
 
-  /* CADA FOLHA = 1 PÁGINA, SEM CORTAR */
-  .sheet {
-    width: 297mm !important;
-    height: 209mm !important;
-    margin: 0 !important;
-    padding: 4mm 5mm !important;
-    gap: 2px !important;
-    border: none !important;
-    box-sizing: border-box !important;
-    overflow: hidden !important;
-    break-inside: avoid !important;
-    page-break-inside: avoid !important;
+  /* FRENTE = 1 FOLHA */
+  .sheet-front {
+    width: 297mm !important; height: 209mm !important;
+    margin: 0 !important; padding: 4mm 5mm !important;
+    box-sizing: border-box !important; overflow: hidden !important;
+    display: flex !important; flex-direction: column !important;
+    page-break-after: always !important; break-after: page !important;
   }
 
-  .sheet-front { page-break-after: always !important; break-after: page !important; }
-  .sheet-back { page-break-after: auto !important; break-after: auto !important; }
+  /* VERSO = 1 FOLHA SÓ - AS DUAS TABELAS GRANDES */
+  .sheet-back {
+    width: 297mm !important; height: 209mm !important;
+    margin: 0 !important; padding: 2mm 4mm !important;
+    box-sizing: border-box !important; overflow: hidden !important;
+    display: flex !important; flex-direction: column !important;
+    gap: 1px !important;
+    break-inside: auto !important; page-break-inside: auto !important;
+  }
 
   body.print-only-front .sheet-back { display: none !important; }
-  body.print-only-front .sheet-front { page-break-after: auto !important; break-after: auto !important; }
   body.print-only-back .sheet-front { display: none !important; }
-  body.print-only-back .sheet-back { page-break-after: auto !important; break-after: auto !important; }
 
-  /* suas fontes pequenas - mantém igual */
-  .sheet-head { padding-bottom: 3px !important; }
-  .brand-kicker { font-size: 7.5px !important; }
-  .sheet-head h2 { font-size: 13px !important; }
-  .head-summary { font-size: 9px !important; }
-  label { font-size: 7.5px !important; margin-bottom: 1px !important; }
-  input, select { border: none !important; background: transparent !important; appearance: none !important; -webkit-appearance: none !important; padding: 1px 0 !important; font-size: 9.5px !important; line-height: 1.15 !important; min-height: 0 !important; }
-  input::placeholder { color: transparent !important; }
-  th { font-size: 7.8px !important; padding: 2px 3px !important; line-height: 1.1 !important; }
-  td { font-size: 8.5px !important; padding: 1.5px 3px !important; line-height: 1.1 !important; }
-  .verso-process-grid th, .verso-process-grid td { font-size: 7.2px !important; padding: 1.5px 2.5px !important; }
-  .verso-inspection th, .verso-inspection td { font-size: 6.8px !important; padding: 1px 2px !important; }
-  .hora-data-label { background: #f8fafc !important; color: #0f172a !important; }
-  .hora-data-cell { background: #fff !important; }
-  .hora-data-input { color: #0f172a !important; background: transparent !important; }
-  .verso-title { font-size: 9.5px !important; padding: 2px 4px !important; }
-  .sign-line { height: 12px !important; }
+  /* FRENTE */
+  .sheet-head h2 { font-size: 20px !important; }
+  label { font-size: 11px !important; }
+  input, select { font-size: 13.5px !important; padding: 3px 2px !important; }
+  th { font-size: 11.5px !important; padding: 5px 4px !important; }
+  td { font-size: 13px !important; padding: 5px 4px !important; }
+  .sign-line { height: 28px !important; }
+
+  /* PROCESSO - AGORA GRANDE IGUAL A INSPEÇÃO */
+  .verso-title { font-size: 13px !important; padding: 2px !important; }
+  .verso-process-grid th, .verso-process-grid td {
+    font-size: 11px !important;
+    padding: 1px 3px !important;
+    line-height: 1.15 !important;
+  }
+  .verso-process-grid input {
+    font-size: 11px !important;
+    height: 20px !important;
+    min-height: 20px !important;
+    padding: 1px 2px !important;
+  }
+  .verso-mid-bar { font-size: 11px !important; padding: 2px 6px !important; }
+
+  /* INSPEÇÃO - CONTINUA GRANDE */
+  .verso-inspection { break-before: auto !important; page-break-before: auto !important; break-inside: auto !important; page-break-inside: auto !important; display: block !important; }
+  .verso-inspection th, .verso-inspection td {
+    font-size: 11px !important;
+    padding: 1px 3px !important;
+    line-height: 1.15 !important;
+  }
+  .hora-data-label { background: #f8fafc !important; color: #0f172a !important; font-size: 10px !important; }
+  .hora-data-input { color: #0f172a !important; font-size: 11px !important; height: 20px !important; }
+  .bob-btn { font-size: 11px !important; padding: 2px 1px !important; }
+  .bob-free-input { font-size: 11px !important; }
+  .aprovacao-sign-cell { height: 22px !important; }
 }
