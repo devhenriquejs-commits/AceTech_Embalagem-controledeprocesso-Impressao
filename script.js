@@ -676,7 +676,7 @@ async function showSourceCode(kind) {
   if (copyBtn) copyBtn.textContent = 'Copiar Código';
   if (!ta) return;
   ta.value = 'Carregando...';
-  const fileMap = { html: window.location.pathname || 'index.html', js: 'script.js?v=20261135', css: 'style.css?v=20261135' };
+  const fileMap = { html: window.location.pathname || 'index.html', js: 'script.js?v=20261136', css: 'style.css?v=20261136' };
   try {
     const res = await fetch(fileMap[kind] || 'index.html', { cache: 'no-store' });
     let txt = await res.text();
