@@ -8,7 +8,7 @@
   <meta property="og:title" content="ACETECH EMBALAGENS — Controle de Processo e Inspeção - Impressão" />
   <meta property="og:description" content="Planilha FR-032 Rev.09 de controle de processo, acompanhamento casa de tinta e inspeção de impressão (frente e verso A4 paisagem) para ACETECH Embalagens." />
   <meta property="og:type" content="website" />
-  <link rel="stylesheet" href="style.css?v=20261135" />
+  <link rel="stylesheet" href="style.css?v=20261136" />
 </head>
 <body>
   <div id="intro-overlay" class="intro-overlay">
@@ -42,6 +42,7 @@
       </div>
     </div>
     <div class="toolbar-actions">
+      <a href="https://devhenriquejs-commits.github.io/Menu-ComexiImpressao/" class="btn btn-outline btn-menu-back">← Voltar ao Menu</a>
       <button type="button" class="btn btn-blue" onclick="savePdfSheet()">Salvar PDF / Imprimir</button>
       <button type="button" class="btn btn-outline" onclick="printSheet('front')">Imprimir Frente</button>
       <button type="button" class="btn btn-outline" onclick="printSheet('back')">Imprimir Verso</button>
@@ -233,10 +234,10 @@
           <table class="verso-meta-table">
             <tbody>
               <tr>
-                <td style="width:16%;"><strong>O.P:</strong> <span id="v-op"></span></td>
-                <td style="width:28%;"><strong>CLIENTE:</strong> <span id="v-cliente"></span></td>
-                <td style="width:30%;"><strong>ITEM :</strong> <span id="v-produto"></span></td>
-                <td style="width:26%;" class="verso-operador-cell"><strong>OPERADOR:</strong> <input id="v-operador" placeholder="Nome do operador" oninput="saveState()" /></td>
+                <td style="width:13%;"><strong>O.P:</strong> <span id="v-op"></span></td>
+                <td style="width:29%;"><strong>CLIENTE:</strong> <span id="v-cliente"></span></td>
+                <td style="width:29%;"><strong>ITEM :</strong> <span id="v-produto"></span></td>
+                <td style="width:29%;" class="verso-operador-cell"><div class="verso-operador-wrap"><strong>OPERADOR:</strong> <input id="v-operador" placeholder="Nome do operador" oninput="saveState()" /></div></td>
               </tr>
               <tr>
                 <td colspan="2" class="verso-maq-row">
@@ -380,6 +381,6 @@
     </div>
   </div>
 
-  <script src="script.js?v=20261135"></script>
+  <script src="script.js?v=20261136"></script>
 </body>
 </html>
