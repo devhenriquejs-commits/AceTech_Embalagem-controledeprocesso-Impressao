@@ -33,6 +33,7 @@ body.dark .toolbar { background: #0f172a; border-color: #1e293b; }
 .btn:disabled { opacity: 0.6; cursor: not-allowed; }
 .btn-blue { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
 .btn-outline { background: #ffffff; color: #0f172a; border: 1px solid #cbd5e1; }
+.btn-menu-back { text-decoration: none; display: inline-flex; align-items: center; }
 body.dark .btn-outline { background: #1e293b; color: #f8fafc; border-color: #334155; }
 
 .layout { max-width: 1480px; margin: 16px auto; padding: 0 16px; display: grid; grid-template-columns: 1fr 340px; gap: 16px; align-items: start; }
@@ -89,8 +90,8 @@ tr.active-row { background: #eff6ff; }
 .sheet-back .verso-doc-header .doc-code-cell { color: #4b5563; }
 
 .sheet-back .verso-meta-table td { border: 1px solid #6b7280; font-size: 9.5px; color: #4b5563; padding: 2px 5px; }
-.sheet-back .verso-operador-cell { display: flex; align-items: center; gap: 4px; border: none; }
-.sheet-back .verso-operador-cell input { min-height: 16px; height: 16px; padding: 0 3px; font-size: 9.5px; border-bottom: 1px solid #9ca3af; color: #374151; }
+.sheet-back .verso-operador-wrap { display: flex; align-items: center; gap: 4px; width: 100%; }
+.sheet-back .verso-operador-wrap input { flex: 1; min-width: 0; min-height: 16px; height: 16px; padding: 0 3px; font-size: 9.5px; border: none; border-bottom: 1px solid #9ca3af; background: transparent; color: #374151; }
 .sheet-back .verso-maq-row,
 .sheet-back .verso-imp-row { font-size: 9.5px; }
 .sheet-back .verso-maq-row button,
@@ -278,7 +279,7 @@ body.dark .quick-print-label { color: #cbd5e1; }
     height: 16px !important;
     color: #4b5563 !important;
   }
-  .sheet-back .verso-operador-cell input {
+  .sheet-back .verso-operador-wrap input {
     border: none !important;
     background: transparent !important;
     font-size: 9px !important;
