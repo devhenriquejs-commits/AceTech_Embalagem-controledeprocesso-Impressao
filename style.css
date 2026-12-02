@@ -1,490 +1,408 @@
-/* AceTech Embalagens — FR-032 Rev.09 · Planilha desenvolvida por Henrique Pereira Lima */
-* { box-sizing: border-box; }
-body {
-  margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f1f5f9;
-  color: #0f172a; font-size: 12px; user-select: text; -webkit-user-select: text;
-}
-body.dark { background: #020617; color: #f8fafc; }
-input, select, textarea { user-select: text; -webkit-user-select: text; pointer-events: auto; }
-input, textarea { cursor: text; }
-select { cursor: pointer; }
-button { user-select: none; -webkit-user-select: none; }
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ACETECH EMBALAGENS — Controle de Processo e Inspeção - Impressão</title>
+  <meta name="description" content="Planilha FR-032 Rev.09 de controle de processo, acompanhamento casa de tinta e inspeção de impressão (frente e verso A4 paisagem) para ACETECH Embalagens." />
+  <meta property="og:title" content="ACETECH EMBALAGENS — Controle de Processo e Inspeção - Impressão" />
+  <meta property="og:description" content="Planilha FR-032 Rev.09 de controle de processo, acompanhamento casa de tinta e inspeção de impressão (frente e verso A4 paisagem) para ACETECH Embalagens." />
+  <meta property="og:type" content="website" />
+  <link rel="stylesheet" href="style.css?v=20261136" />
+  <style>
+    .btn-enviar-relatorio{background:#16a34a !important;color:#fff !important;border-color:#16a34a !important;font-weight:900}
+    .btn-enviar-relatorio:disabled{opacity:.6}
+    #msg-envio-relatorio{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#0F172A;color:#fff;padding:12px 18px;border-radius:999px;font-size:14px;font-weight:700;z-index:9999;display:none;box-shadow:0 8px 25px rgba(0,0,0,.3)}
+  </style>
+</head>
+<body>
+  <div id="intro-overlay" class="intro-overlay">
+    <canvas id="intro-canvas" class="intro-canvas"></canvas>
+    <div class="intro-scrim"></div>
+    <div class="intro-content">
+      <div class="intro-emblem">
+        <svg width="48" height="48" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="6" width="52" height="52" rx="12" stroke="#F4C95D" stroke-width="2.5" />
+          <path d="M18 46L32 16L46 46H38.5L32 31.5L25.5 46H18Z" fill="#F4C95D" />
+        </svg>
+      </div>
+      <h1 class="intro-title">ACETECH <span>EMBALAGENS</span></h1>
+      <div class="intro-divider"></div>
+      <p class="intro-subtitle">Controle de Processo e Inspeção · Impressão (FR-032)</p>
+      <div class="intro-action">
+        <button type="button" class="intro-enter-btn" onclick="enterApp()">ENTRAR</button>
+      </div>
+    </div>
+  </div>
 
-/* Intro Screen */
-.intro-overlay { position: fixed; inset: 0; z-index: 50; background: #040407; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-.intro-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.intro-scrim { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 48%, rgba(4,4,8,0.5) 0%, rgba(2,2,4,0.92) 100%); }
-.intro-content { position: relative; z-index: 10; text-align: center; padding: 24px; color: #fff; }
-.intro-emblem { width: 88px; height: 88px; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; border-radius: 16px; border: 1px solid rgba(252,211,77,0.4); background: rgba(0,0,0,0.5); box-shadow: 0 0 40px rgba(212,175,55,0.3); }
-.intro-title { margin: 0; font-size: 42px; font-weight: 800; letter-spacing: 0.14em; }
-.intro-title span { color: #f4c95d; }
-.intro-divider { height: 2px; width: 180px; margin: 14px auto; background: linear-gradient(90deg, #00B4E6, #E6007E, #FFD600, #D4AF37); }
-.intro-subtitle { margin: 0; font-size: 14px; letter-spacing: 0.16em; text-transform: uppercase; color: #fef3c7; }
-.intro-action { margin-top: 34px; min-height: 60px; display: flex; justify-content: center; align-items: center; }
-.intro-enter-btn { display: inline-flex; align-items: center; justify-content: center; position: relative; z-index: 12; pointer-events: auto; border: 2px solid #fcd34d; background: linear-gradient(180deg, #fcd34d, #f59e0b); color: #0f172a; font-weight: 800; font-size: 17px; letter-spacing: 0.2em; padding: 14px 48px; border-radius: 8px; cursor: pointer; box-shadow: 0 0 32px rgba(245,196,81,0.45); }
+  <header class="toolbar no-print">
+    <div class="brand-lockup">
+      <svg width="30" height="30" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="4" y="4" width="56" height="56" rx="10" fill="#0F172A" />
+        <path d="M18 46L32 16L46 46H38.5L32 31.5L25.5 46H18Z" fill="#F4C95D" />
+      </svg>
+      <div>
+        <strong>ACETECH EMBALAGENS</strong>
+        <span>FR-032 REV.09 · CONTROLE DE PROCESSO E INSPEÇÃO</span>
+      </div>
+    </div>
+    <div class="toolbar-actions">
+      <a href="https://devhenriquejs-commits.github.io/Menu-ComexiImpressao/" class="btn btn-outline btn-menu-back">← Voltar ao Menu</a>
+      <button type="button" id="btn-enviar-relatorio" class="btn btn-enviar-relatorio">🚀 Enviar para Relatório</button>
+      <button type="button" class="btn btn-blue" onclick="savePdfSheet()">Salvar PDF / Imprimir</button>
+      <button type="button" class="btn btn-outline" onclick="printSheet('front')">Imprimir Frente</button>
+      <button type="button" class="btn btn-outline" onclick="printSheet('back')">Imprimir Verso</button>
+      <button type="button" id="export-pdf-btn" class="btn btn-outline" onclick="exportSavedPdf()">Exportar PDF Salvo</button>
+      <button type="button" id="theme-btn" class="btn btn-outline" onclick="toggleDarkMode()">Modo Noturno</button>
+      <button type="button" class="btn btn-outline" onclick="clearAllSheet()">Limpar Planilha</button>
+    </div>
+  </header>
 
-.toolbar { background: #ffffff; border-bottom: 1px solid #cbd5e1; padding: 10px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 20; }
-body.dark .toolbar { background: #0f172a; border-color: #1e293b; }
-.brand-lockup { display: flex; align-items: center; gap: 8px; }
-.brand-lockup strong { display: block; font-size: 14px; }
-.brand-lockup span { display: block; font-size: 8px; letter-spacing: 0.2em; color: #64748b; }
-.toolbar-actions { display: flex; flex-wrap: wrap; gap: 6px; }
-.btn { background: #0f172a; color: #ffffff; border: 1px solid #0f172a; padding: 6px 11px; border-radius: 4px; font-weight: 600; cursor: pointer; font-size: 11.5px; }
-.btn:disabled { opacity: 0.6; cursor: not-allowed; }
-.btn-blue { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
-.btn-outline { background: #ffffff; color: #0f172a; border: 1px solid #cbd5e1; }
-.btn-menu-back { text-decoration: none; display: inline-flex; align-items: center; }
-body.dark .btn-outline { background: #1e293b; color: #f8fafc; border-color: #334155; }
+  <main class="layout">
+    <div class="sheets-stack">
+      <div class="print-page print-page-front">
+        <section class="sheet sheet-front">
+          <div class="doc-header-table front-doc-header">
+            <div class="doc-logo-cell">
+              <svg class="acetech-logo-svg" viewBox="0 0 210 48" xmlns="http://www.w3.org/2000/svg" aria-label="ACETECH EMBALAGENS">
+                <path d="M8 40L26 8L34 22L22 40H8Z" fill="#B91C1C" />
+                <path d="M26 8L44 40H32L24 25L26 8Z" fill="#DC2626" />
+                <path d="M5 35C18 28 31 28 46 35C32 32 19 32 5 35Z" fill="#0F172A" />
+                <text x="52" y="29" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-style="italic" font-size="22" letter-spacing="0.5" fill="#0F172A">ACETECH</text>
+                <text x="115" y="40" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="8.5" letter-spacing="2.2" fill="#334155">EMBALAGENS</text>
+              </svg>
+            </div>
+            <div class="doc-title-cell">
+              <h2>CONTROLE DE ACOMPANHAMENTO CASA DE TINTA E OPERACIONAL</h2>
+              <div id="head-summary" class="head-summary no-print"></div>
+            </div>
+            <div class="doc-code-cell">
+              <strong>FR-032</strong>
+              <span>Pág 2/2</span>
+            </div>
+          </div>
 
-.layout { max-width: 1480px; margin: 16px auto; padding: 0 16px; display: grid; grid-template-columns: 1fr 340px; gap: 16px; align-items: start; }
-.sheets-stack { display: flex; flex-direction: column; gap: 18px; }
-.print-page { display: block; }
-.sheet { background: #ffffff; color: #0f172a; border: 1px solid #94a3b8; padding: 10px 14px; display: flex; flex-direction: column; gap: 5px; }
+          <div class="grid-header">
+            <div><label for="cliente">Cliente:</label><input id="cliente" placeholder="Nome do cliente" oninput="syncAll()" /></div>
+            <div><label for="data">Data:</label><input id="data" type="date" oninput="syncAll()" /></div>
+            <div><label for="produto">Produto:</label><input id="produto" placeholder="Nome do produto" oninput="syncAll()" /></div>
+            <div><label for="op">O.P:</label><input id="op" placeholder="Nº da OP" oninput="syncAll()" /></div>
+          </div>
 
-/* Cabeçalho Padrão FR-032 */
-.doc-header-table { display: grid; grid-template-columns: 190px 1fr 90px; border: 1px solid #6b7280; align-items: stretch; }
-.doc-logo-cell { padding: 4px 8px; border-right: 1px solid #6b7280; display: flex; align-items: center; justify-content: center; background: #ffffff; }
-.acetech-logo-svg { width: 168px; height: 34px; display: block; }
-.doc-title-cell { padding: 4px 10px; border-right: 1px solid #6b7280; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-.doc-title-cell h2 { margin: 0; font-size: 13.5px; font-weight: 800; letter-spacing: 0.02em; color: #374151; }
-.head-summary { font-family: monospace; font-size: 9.5px; color: #64748b; margin-top: 2px; }
-.doc-code-cell { padding: 4px 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 10px; line-height: 1.25; color: #374151; }
-.doc-code-cell strong { font-size: 10.5px; }
+          <div class="front-turno-row">
+            <div>
+              <label for="turno">Turno:</label>
+              <select id="turno" onchange="syncAll()">
+                <option value="1º Turno">1º Turno</option>
+                <option value="2º Turno">2º Turno</option>
+                <option value="3º Turno">3º Turno</option>
+                <option value="Geral">Geral</option>
+              </select>
+            </div>
+            <div class="front-impressora-box">
+              <label for="maquina">Impressora:</label>
+              <div class="impressora-controls">
+                <select id="maquina" class="no-print" onchange="syncAll()">
+                  <option value="Comexi 01 Grandes Formatos">Comexi Grandes Formatos</option>
+                  <option value="Comexi 02 Imp">Comexi</option>
+                </select>
+                <div class="impressora-checks">
+                  <button type="button" id="f-maq-gf" class="inline-check-btn" onclick="selectMaquina('Comexi 01 Grandes Formatos')">[ ] COMEXI GRANDES FORMATOS</button>
+                  <button type="button" id="f-maq-02" class="inline-check-btn" onclick="selectMaquina('Comexi 02 Imp')">[ ] COMEXI</button>
+                </div>
+              </div>
+            </div>
+          </div>
 
-.grid-header { display: grid; grid-template-columns: 2fr 1fr 2fr 1fr; gap: 6px; }
-.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.front-turno-row { display: grid; grid-template-columns: 1fr 3fr; gap: 6px; align-items: end; }
-.impressora-controls { display: flex; align-items: center; gap: 8px; }
-.impressora-controls select { width: 190px; flex-shrink: 0; }
-.impressora-checks { display: flex; flex-wrap: wrap; gap: 10px; font-size: 10px; font-weight: 700; color: #374151; }
+          <table class="front-ink-table">
+            <thead>
+              <tr>
+                <th rowspan="2" style="width:4%;text-align:center;">Nº</th>
+                <th rowspan="2" style="width:9.5%;">COR</th>
+                <th rowspan="2" style="width:9.5%;">FORNECEDOR</th>
+                <th rowspan="2" style="width:22%;">LOTE TINTA</th>
+                <th rowspan="2" style="width:6.5%;text-align:center;">DELTA CASA TINTA</th>
+                <th rowspan="2" style="width:6.5%;text-align:center;">DELTA MÁQUINA</th>
+                <th rowspan="2" style="width:6.5%;text-align:center;">VISCOSIDADE</th>
+                <th rowspan="2" style="width:6.5%;text-align:center;">SECAGEM</th>
+                <th colspan="4" style="width:26%;text-align:center;">REPOSIÇÃO</th>
+                <th rowspan="2" class="no-print" style="width:3%;text-align:center;">×</th>
+              </tr>
+              <tr>
+                <th style="width:6.5%;text-align:center;">VISCOSIDADE</th>
+                <th style="width:6.5%;text-align:center;">SECAGEM</th>
+                <th style="width:6.5%;text-align:center;">VISCOSIDADE</th>
+                <th style="width:6.5%;text-align:center;">SECAGEM</th>
+              </tr>
+            </thead>
+            <tbody id="main-rows"></tbody>
+          </table>
 
-label { display: block; font-size: 9px; font-weight: 700; text-transform: uppercase; color: #4b5563; margin-bottom: 1px; }
-input, select { width: 100%; padding: 3px 5px; border: 1px solid #cbd5e1; border-radius: 2px; font-size: 11px; background: #f8fafc; color: #1f2937; }
-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-th { background: #f3f4f6; color: #374151; font-size: 8.2px; text-transform: uppercase; padding: 3px 3px; border: 1px solid #6b7280; text-align: left; }
-td { border: 1px solid #9ca3af; padding: 2px 3px; vertical-align: middle; word-break: break-word; }
-td input, td select { border: none; background: transparent; padding: 1px 2px; min-height: 20px; width: 100%; display: block; font-size: 10.5px; }
-tr.active-row { background: #eff6ff; }
+          <div class="timing-box">
+            <div class="grid-2">
+              <div class="timing-card">
+                <div class="section-subtitle">Tempo de Acerto</div>
+                <div class="timing-row-split">
+                  <input id="acerto-min" placeholder="Tempo (min)" oninput="saveState()" />
+                  <input id="acerto-cores" placeholder="Cores / Observação do acerto" oninput="saveState()" />
+                </div>
+              </div>
+              <div class="timing-card">
+                <div class="section-subtitle">Tempo de Ajuste</div>
+                <div class="timing-row-split">
+                  <input id="ajuste-min" placeholder="Tempo (min)" oninput="saveState()" />
+                  <input id="ajuste-cores" placeholder="Cores / Observação do ajuste" oninput="saveState()" />
+                </div>
+              </div>
+            </div>
+          </div>
 
-.section-subtitle { font-size: 9px; font-weight: 700; text-transform: uppercase; color: #334155; }
-.timing-box { padding-top: 4px; border-top: 1px solid #cbd5e1; }
-.timing-card { border: 1px solid #e2e8f0; background: #f8fafc; padding: 4px 6px; border-radius: 3px; display: flex; flex-direction: column; gap: 3px; }
-.timing-row-split { display: grid; grid-template-columns: 105px 1fr; gap: 6px; }
-.footer-grid { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 10px; padding-top: 4px; border-top: 1px solid #cbd5e1; }
-.sign-box { display: flex; flex-direction: column; justify-content: flex-end; }
-.sign-line { border-bottom: 1px solid #64748b; height: 16px; }
-.sign-box span { font-size: 8px; text-transform: uppercase; color: #64748b; margin-top: 2px; text-align: center; }
+          <div class="footer-grid">
+            <div class="sign-box">
+              <input id="colorista" style="border:none;border-bottom:1px solid #64748b;border-radius:0;background:transparent;text-align:center;height:18px;padding:0;" oninput="saveState()" />
+              <span>Colorista</span>
+            </div>
+            <div>
+              <label for="obs">Observações</label>
+              <input id="obs" oninput="saveState()" />
+            </div>
+            <div class="sign-box">
+              <div class="sign-line"></div>
+              <span>Líder / Responsável</span>
+            </div>
+          </div>
 
-.iso-footer-table { margin-top: 2px; }
-.iso-footer-table th { background: #f1f5f9; color: #0f172a; border: 1px solid #64748b; font-size: 8px; text-transform: none; text-align: center; padding: 2px 4px; font-weight: 700; }
-.iso-footer-table td { border: 1px solid #64748b; font-size: 8px; text-align: center; padding: 2px 4px; color: #0f172a; }
+          <table class="iso-footer-table">
+            <thead>
+              <tr>
+                <th style="width:21%;">Elaborado por:</th>
+                <th style="width:19%;">Revisado por:</th>
+                <th style="width:23%;">Aprovado por:</th>
+                <th style="width:13%;">Data de emissão:</th>
+                <th style="width:13%;">Data de revisão:</th>
+                <th style="width:11%;">Revisão:</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Henrique Pereira Lima</td>
+                <td>&nbsp;</td>
+                <td>&nbsp;</td>
+                <td>&nbsp;</td>
+                <td>&nbsp;</td>
+                <td>&nbsp;</td>
+              </tr>
+            </tbody>
+          </table>
 
-.credit-bar { display: flex; justify-content: space-between; font-size: 9px; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 3px; }
+          <div class="credit-bar no-print">
+            <span>ACETECH EMBALAGENS · FR-032 Rev.09</span>
+            <span id="dev-credit-trigger" onclick="registerDevCodeTap()">Desenvolvido por Henrique Pereira Lima</span>
+          </div>
+        </section>
+      </div>
 
-/* VERSO (Pág 1/2) — TONS SUAVES E ECONÔMICOS (#4b5563 / #6b7280 / #f8fafc) */
-.sheet-back { color: #4b5563; border-color: #6b7280; gap: 3px; }
-.sheet-back .verso-doc-header { border-color: #6b7280; }
-.sheet-back .verso-doc-header .doc-logo-cell,
-.sheet-back .verso-doc-header .doc-title-cell { border-right-color: #6b7280; }
-.sheet-back .verso-doc-header .doc-title-cell h2 { color: #374151; font-size: 13px; }
-.sheet-back .verso-doc-header .doc-code-cell { color: #4b5563; }
+      <div class="print-page print-page-back">
+        <section class="sheet sheet-back">
+          <div class="doc-header-table verso-doc-header">
+            <div class="doc-logo-cell">
+              <svg class="acetech-logo-svg" viewBox="0 0 210 48" xmlns="http://www.w3.org/2000/svg" aria-label="ACETECH EMBALAGENS">
+                <path d="M8 40L26 8L34 22L22 40H8Z" fill="#7F1D1D" />
+                <path d="M26 8L44 40H32L24 25L26 8Z" fill="#991B1B" />
+                <path d="M5 35C18 28 31 28 46 35C32 32 19 32 5 35Z" fill="#333333" />
+                <text x="52" y="29" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-style="italic" font-size="22" letter-spacing="0.5" fill="#333333">ACETECH</text>
+                <text x="115" y="40" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="8.5" letter-spacing="2.2" fill="#444444">EMBALAGENS</text>
+              </svg>
+            </div>
+            <div class="doc-title-cell"><h2>CONTROLE DE PROCESSO E INSPEÇÃO - IMPRESSÃO</h2></div>
+            <div class="doc-code-cell"><strong>FR-032</strong><span>Pág 1/2</span></div>
+          </div>
 
-.sheet-back .verso-meta-table td { border: 1px solid #6b7280; font-size: 9.5px; color: #4b5563; padding: 2px 5px; }
-.sheet-back .verso-operador-wrap { display: flex; align-items: center; gap: 4px; width: 100%; }
-.sheet-back .verso-operador-wrap input { flex: 1; min-width: 0; min-height: 16px; height: 16px; padding: 0 3px; font-size: 9.5px; border: none; border-bottom: 1px solid #9ca3af; background: transparent; color: #374151; }
-.sheet-back .verso-maq-row,
-.sheet-back .verso-imp-row { font-size: 9.5px; }
-.sheet-back .verso-maq-row button,
-.sheet-back .verso-imp-row button { margin-right: 10px; }
+          <table class="verso-meta-table">
+            <tbody>
+              <tr>
+                <td style="width:13%;"><strong>O.P:</strong> <span id="v-op"></span></td>
+                <td style="width:29%;"><strong>CLIENTE:</strong> <span id="v-cliente"></span></td>
+                <td style="width:29%;"><strong>ITEM :</strong> <span id="v-produto"></span></td>
+                <td style="width:29%;" class="verso-operador-cell"><div class="verso-operador-wrap"><strong>OPERADOR:</strong> <input id="v-operador" placeholder="Nome do operador" oninput="saveState()" /></div></td>
+              </tr>
+              <tr>
+                <td colspan="2" class="verso-maq-row">
+                  <button type="button" id="v-maq-gf" class="inline-check-btn" onclick="selectMaquina('Comexi 01 Grandes Formatos')">[ ] COMEXI GRANDES FORMATOS</button>
+                  <button type="button" id="v-maq-02" class="inline-check-btn" onclick="selectMaquina('Comexi 02 Imp')">[ ] COMEXI</button>
+                </td>
+                <td colspan="2" class="verso-imp-row">
+                  <strong>IMPRESSÃO:</strong>
+                  <button type="button" id="btn-imp-int" class="inline-check-btn" onclick="toggleImpressao('INTERNA')">INTERNA [ ]</button>
+                  <button type="button" id="btn-imp-ext" class="inline-check-btn" onclick="toggleImpressao('EXTERNA')">EXTERNA [ ]</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
 
-.sheet-back .verso-process-table th { background: #f3f4f6; color: #374151; border: 1px solid #6b7280; font-size: 8.5px; padding: 2px 3px; text-align: center; font-weight: 700; }
-.sheet-back .verso-process-table td { border: 1px solid #6b7280; color: #4b5563; font-size: 9.5px; padding: 1px 3px; height: 20px; }
-.sheet-back .verso-process-table td input { min-height: 18px; height: 18px; font-size: 9.5px; color: #374151; text-align: center; }
-.sheet-back .temp-label { background: #f8fafc; font-weight: 700; text-align: center; font-size: 8.5px; color: #374151; }
-.sheet-back .temp-val input { font-weight: 600; text-align: center; }
-.sheet-back .camisa-cell,
-.sheet-back .recurso-cell { font-size: 9px; font-weight: 700; color: #374151; padding: 1px 5px; }
-.sheet-back .camisa-cell-wrap { display: flex; align-items: center; gap: 4px; }
-.sheet-back .camisa-cell-wrap input { flex: 1; min-height: 16px; height: 16px; text-align: left; font-weight: 600; }
+          <table class="verso-process-table">
+            <colgroup>
+              <col style="width:5%;" /><col style="width:16%;" /><col style="width:11%;" /><col style="width:11%;" /><col style="width:11%;" /><col style="width:9%;" /><col style="width:9%;" /><col style="width:13%;" /><col style="width:15%;" />
+            </colgroup>
+            <thead>
+              <tr>
+                <th style="text-align:center;">POSIÇÃO</th><th>COR</th><th>ANILOX</th><th>DUPLA FACE</th><th style="text-align:center;">DENSIDADE DELTA E</th><th style="text-align:center;">VISCOSIDADE</th><th style="text-align:center;">SECAGEM</th><th style="text-align:center;">TEMPERATURA</th><th style="text-align:center;">VALOR ENCONTRADO</th>
+              </tr>
+            </thead>
+            <tbody id="verso-process-rows"></tbody>
+          </table>
 
-.sheet-back .verso-inspection th { background: #f3f4f6; color: #374151; border: 1px solid #6b7280; font-size: 8.8px; padding: 2px 3px; font-weight: 700; }
-.sheet-back .verso-inspection td { border: 1px solid #6b7280; color: #4b5563; font-size: 9.5px; line-height: 1.08; padding: 1px 3px; }
-.sheet-back .verso-inspection td:first-child { font-size: 10.5px; font-weight: 700; text-align: center; color: #374151; }
-.sheet-back .verso-inspection td:nth-child(2) { font-size: 10px; font-weight: 700; color: #374151; }
-.sheet-back .verso-inspection td:nth-child(3),
-.sheet-back .verso-inspection td:nth-child(4) { font-size: 8.5px; line-height: 1.02; color: #4b5563; }
+          <table class="verso-inspection">
+            <colgroup>
+              <col style="width:2.5%;" /><col style="width:15.5%;" /><col style="width:7%;" /><col style="width:7%;" /><col style="width:8.5%;" /><col style="width:8.5%;" /><col style="width:8.5%;" /><col style="width:8.5%;" /><col style="width:8.5%;" /><col style="width:8.5%;" /><col style="width:8.5%;" /><col style="width:8.5%;" />
+            </colgroup>
+            <thead id="verso-inspection-head"></thead>
+            <tbody id="verso-inspection-rows"></tbody>
+          </table>
 
-.sheet-back .verso-aprovacao td { border: 1px solid #6b7280; color: #4b5563; font-size: 9.5px; padding: 1.5px 3px; }
-.subband-th { background: #f1f5f9; color: #374151; font-weight: 700; text-align: center; font-size: 8.5px; }
-.subband-mm { background: #ffffff; color: #374151; font-weight: 700; text-align: center; font-size: 8px; padding: 0 !important; }
-.subpair-split { display: grid; grid-template-columns: 1fr 1fr; width: 100%; text-align: center; font-size: 7.5px; font-weight: 700; color: #374151; }
-.subpair-split span:first-child { border-right: 1px solid #6b7280; padding: 1px 0; }
-.subpair-split span:last-child { padding: 1px 0; }
+          <table class="verso-aprovacao">
+            <colgroup>
+              <col style="width:32%;" /><col style="width:8.5%;" /><col style="width:8.5%;" /><col style="width:8.5%;" /><col style="width:8.5%;" /><col style="width:8.5%;" /><col style="width:8.5%;" /><col style="width:8.5%;" /><col style="width:8.5%;" />
+            </colgroup>
+            <tbody id="verso-aprovacao-rows"></tbody>
+          </table>
+        </section>
+      </div>
+    </div>
 
-.sheet-back .hora-data-label { background: #f8fafc; color: #374151; font-size: 7.5px; font-weight: 700; padding: 1px 3px; text-align: center; }
-.sheet-back .hora-data-cell { background: #ffffff; padding: 1px 2px; }
-.hora-data-input { width: 100%; min-height: 16px; font-size: 8px; text-align: center; background: #ffffff; color: #374151; border: none; padding: 1px; }
-.aprovacao-role-cell { background: #f8fafc; color: #374151; font-weight: 700; text-align: center; font-size: 8.5px; }
-.aprovacao-sign-cell { height: 24px; background: #ffffff; }
-.inline-check-btn { background: transparent; border: none; padding: 0 2px; font-weight: 700; color: inherit; cursor: pointer; font-size: inherit; }
+    <aside class="panel no-print">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Painel de Tintas e Lotes</div>
+          <p class="panel-desc">Selecione o bico e clique na tinta para adicionar.</p>
+        </div>
+      </div>
+      <div id="gmail-box" class="gmail-box"></div>
+      <div id="report-success-banner" class="report-banner" style="display:none;"></div>
+      <div id="lot-bulk-bar" class="lot-bulk-bar" style="display:none;"></div>
+      <div id="add-ink-bar" class="lot-bulk-bar" style="display:none;"></div>
+      <div class="quick-print-box">
+        <div class="quick-print-label">Ações Rápidas</div>
+        <div class="quick-print-grid">
+          <button type="button" class="btn btn-outline" onclick="applyCmyk('CROMIAS ANJO LM')">CMYK Anjo LM</button>
+          <button type="button" class="btn btn-outline" onclick="applyCmyk('WIKOFF')">CMYK Wikoff</button>
+          <button type="button" id="edit-lots-btn" class="btn btn-outline" onclick="toggleLotEditMode()">Alterar Lotes</button>
+          <button type="button" class="btn btn-outline" onclick="toggleAddInkForm()">+ Nova Tinta</button>
+        </div>
+      </div>
+      <label>Bico / Estação Ativa</label>
+      <div id="station-buttons" class="st-grid"></div>
+      <input id="ink-search" placeholder="Buscar tinta, lote ou fornecedor..." oninput="renderCatalog()" />
+      <div id="cat-filters" class="cat-filter-grid"></div>
+      <div id="cat-count" class="cat-count"></div>
+      <div id="ink-catalog" class="ink-grid"></div>
+    </aside>
+  </main>
 
-.bob-btn-group { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
-.bob-btn { border: 1px solid #cbd5e1; background: #f8fafc; color: #475569; font-size: 7.5px; font-weight: 700; padding: 2px 1px; border-radius: 2px; cursor: pointer; }
-.bob-btn.sel-ok { background: #16a34a; border-color: #15803d; color: #fff; }
-.bob-btn.sel-nok { background: #dc2626; border-color: #b91c1c; color: #fff; }
-.bob-btn.sel-blue { background: #1d4ed8; border-color: #1e40af; color: #fff; }
-.bob-free-input { width: 100%; font-size: 8.5px; text-align: center; min-height: 16px; }
-.print-only, .sec-print { display: none; }
+  <div id="lot-confirm-modal" class="code-modal-backdrop no-print" style="display:none;">
+    <div class="code-modal-card">
+      <div class="code-modal-head">
+        <strong>Confirmar Alteração de Lotes</strong>
+        <button type="button" class="btn btn-outline" onclick="closeLotConfirmModal()">Fechar</button>
+      </div>
+      <div id="lot-confirm-details"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button type="button" class="btn btn-outline" onclick="closeLotConfirmModal()">Cancelar</button>
+        <button type="button" id="confirm-send-gmail-btn" class="btn btn-blue" onclick="confirmAndSendGmail()">Confirmar e Enviar para devhenrique.js@gmail.com</button>
+      </div>
+    </div>
+  </div>
 
-.panel { background: #ffffff; border: 1px solid #cbd5e1; padding: 12px; border-radius: 4px; position: sticky; top: 64px; }
-body.dark .panel { background: #0f172a; border-color: #1e293b; color: #f8fafc; }
-.panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
-.panel-title { font-weight: 700; font-size: 13px; }
-.panel-desc { margin: 2px 0 0; font-size: 11px; color: #64748b; }
-.gmail-box { padding: 8px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 4px; margin-bottom: 8px; font-size: 11px; color: #0f172a; }
-body.dark .gmail-box { background: #1e293b; border-color: #334155; color: #f8fafc; }
-.report-banner { padding: 8px; background: #ecfdf5; border: 1px solid #6ee7b7; border-radius: 4px; margin-bottom: 8px; font-size: 11px; color: #065f46; }
-.lot-bulk-bar { padding: 8px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 4px; margin-bottom: 8px; font-size: 11px; color: #0f172a; }
-.quick-print-box { margin-bottom: 10px; padding: 7px 8px; border: 1px solid #cbd5e1; border-radius: 4px; background: #f8fafc; }
-body.dark .quick-print-box { background: #1e293b; border-color: #334155; }
-.quick-print-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #475569; margin-bottom: 5px; }
-body.dark .quick-print-label { color: #cbd5e1; }
-.quick-print-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.st-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin-bottom: 10px; }
-.st-btn { padding: 6px 0; border: 1px solid #cbd5e1; background: #f1f5f9; font-weight: 700; cursor: pointer; border-radius: 3px; color: #0f172a; }
-.st-btn.active { background: #1d4ed8; color: #ffffff; border-color: #1d4ed8; }
-.cat-filter-grid { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
-.cat-filter-btn { padding: 4px 7px; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; font-size: 10px; font-weight: 700; border-radius: 3px; cursor: pointer; white-space: nowrap; }
-.cat-filter-btn.active { background: #0f172a; color: #ffffff; border-color: #0f172a; }
-.cat-count { margin-top: 6px; font-size: 10.5px; color: #64748b; }
-.ink-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; max-height: 360px; overflow-y: auto; margin-top: 6px; }
-.ink-btn { text-align: left; padding: 6px; border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; border-radius: 3px; cursor: pointer; font-size: 11px; }
-.ink-edit-card { padding: 6px; border: 1px solid #3b82f6; background: #eff6ff; color: #0f172a; border-radius: 3px; font-size: 11px; display: flex; flex-direction: column; gap: 4px; }
-.chip { display: inline-flex; align-items: center; gap: 4px; background: #f1f5f9; border: 1px solid #cbd5e1; padding: 1px 4px; border-radius: 2px; font-size: 9.5px; margin: 1px; }
-.chip-remove { border: none; background: #e2e8f0; cursor: pointer; font-weight: 700; padding: 0 3px; }
+  <div id="code-modal" class="code-modal-backdrop no-print" style="display:none;">
+    <div class="code-modal-card">
+      <div class="code-modal-head">
+        <strong>Copiar Códigos Atualizados</strong>
+        <button type="button" class="btn btn-outline" onclick="closeCodeModal()">Fechar</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        <button type="button" id="code-tab-html" class="btn btn-blue" onclick="showSourceCode('html')">index.html</button>
+        <button type="button" id="code-tab-js" class="btn btn-outline" onclick="showSourceCode('js')">script.js</button>
+        <button type="button" id="code-tab-css" class="btn btn-outline" onclick="showSourceCode('css')">style.css</button>
+        <button type="button" id="copy-code-action-btn" class="btn btn-outline" onclick="copyCurrentSourceCode()">Copiar Código</button>
+      </div>
+      <textarea id="code-modal-textarea" class="code-modal-textarea" readonly></textarea>
+    </div>
+  </div>
 
-.code-modal-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(2,6,23,0.72); display: flex; align-items: center; justify-content: center; padding: 16px; }
-.code-modal-card { width: min(920px, 100%); background: #fff; color: #0f172a; border-radius: 8px; border: 1px solid #cbd5e1; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-.code-modal-head { display: flex; justify-content: space-between; align-items: center; }
-.code-modal-textarea { width: 100%; height: 360px; font-family: monospace; font-size: 11px; padding: 8px; border: 1px solid #cbd5e1; border-radius: 4px; background: #f8fafc; color: #0f172a; resize: vertical; }
+  <div id="msg-envio-relatorio"></div>
 
-@media (max-width: 1024px) { .layout { grid-template-columns: 1fr; } }
+  <script src="script.js?v=20261136"></script>
 
-@media print {
-  @page { size: 297mm 210mm; margin: 0; }
-
-  html, body {
-    width: 297mm !important; height: auto !important;
-    margin: 0 !important; padding: 0 !important;
-    background: #fff !important; overflow: visible !important;
-    -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
-  }
-  .no-print, .credit-bar, #intro-overlay, .panel, .toolbar { display: none !important; }
-  .print-only, .sec-print { display: block !important; }
-  .layout, .sheets-stack {
-    display: block !important; margin: 0 !important; padding: 0 !important;
-    width: 297mm !important; max-width: none !important;
-  }
-
-  /* BEIRADA BRANCA DE SEGURANÇA GARANTIDA VIA PADDING DO WRAPPER */
-  .print-page-front {
-    display: block !important;
-    width: 297mm !important;
-    height: 209mm !important;
-    margin: 0 !important;
-    padding: 5mm 5mm 5mm 5mm !important;
-    box-sizing: border-box !important;
-    background: #ffffff !important;
-    page-break-after: always !important;
-    break-after: page !important;
-    page-break-inside: avoid !important;
-    break-inside: avoid !important;
-  }
-
-  .print-page-back {
-    display: block !important;
-    width: 297mm !important;
-    height: 209mm !important;
-    margin: 0 !important;
-    padding: 5mm 5mm 8mm 5mm !important;
-    box-sizing: border-box !important;
-    background: #ffffff !important;
-    page-break-after: auto !important;
-    break-after: auto !important;
-    page-break-inside: avoid !important;
-    break-inside: avoid !important;
-  }
-
-  body.print-only-front .print-page-back { display: none !important; }
-  body.print-only-front .print-page-front { page-break-after: auto !important; break-after: auto !important; }
-  body.print-only-back .print-page-front { display: none !important; }
-
-  /* FRENTE (Pág 2/2) — ECONÔMICO E PADRÃO FR-032 */
-  .sheet-front {
-    width: 287mm !important; height: 199mm !important;
-    margin: 0 !important; padding: 3mm 3.5mm 2.5mm 3.5mm !important;
-    box-sizing: border-box !important; overflow: hidden !important;
-    display: flex !important; flex-direction: column !important; justify-content: space-between !important; gap: 4px !important;
-    border: 1px solid #6b7280 !important;
-    color: #374151 !important;
-  }
-  .sheet-front input::placeholder { color: transparent !important; }
-  .sheet-front .doc-header-table { border: 1px solid #6b7280 !important; }
-  .sheet-front .doc-logo-cell,
-  .sheet-front .doc-title-cell { border-right: 1px solid #6b7280 !important; }
-  .sheet-front .acetech-logo-svg { width: 150px !important; height: 28px !important; }
-  .sheet-front .doc-title-cell h2 { font-size: 13px !important; color: #374151 !important; }
-  .sheet-front label { font-size: 8.5px !important; color: #4b5563 !important; }
-  .sheet-front input, .sheet-front select { font-size: 10.5px !important; padding: 2px 4px !important; color: #374151 !important; border-color: #9ca3af !important; background: #ffffff !important; }
-  .sheet-front .front-ink-table th {
-    background: #f8fafc !important; color: #374151 !important; border: 1px solid #6b7280 !important;
-    font-size: 7.8px !important; padding: 2.5px 2px !important; text-align: center !important;
-  }
-  .sheet-front .front-ink-table td {
-    border: 1px solid #6b7280 !important; color: #374151 !important;
-    font-size: 10px !important; padding: 2px 3px !important; height: 24px !important;
-  }
-  .sheet-front .front-ink-table td input { min-height: 18px !important; font-size: 10px !important; border: none !important; }
-  .sheet-front .sec-print { text-align: center !important; font-size: 9.5px !important; }
-  .sheet-front .impressora-checks { font-size: 9px !important; gap: 12px !important; color: #374151 !important; }
-  .sheet-front .sign-line { height: 15px !important; border-bottom-color: #6b7280 !important; }
-  .sheet-front .iso-footer-table th { background: #f8fafc !important; color: #374151 !important; border: 1px solid #6b7280 !important; font-size: 7.5px !important; padding: 1.5px 3px !important; }
-  .sheet-front .iso-footer-table td { border: 1px solid #6b7280 !important; color: #4b5563 !important; font-size: 7.5px !important; padding: 1.5px 3px !important; }
-
-  /* VERSO (Pág 1/2) — CINZA MAIS CLARO PARA ECONOMIZAR TINTA E ALTURA EXATA EM 1 PÁGINA */
-  .sheet-back {
-    width: 287mm !important; height: 196mm !important;
-    margin: 0 !important; padding: 2mm 2.5mm 2mm 2.5mm !important;
-    box-sizing: border-box !important; overflow: hidden !important;
-    display: flex !important; flex-direction: column !important; justify-content: flex-start !important;
-    gap: 2px !important;
-    border: 1px solid #6b7280 !important;
-    color: #4b5563 !important;
-    page-break-inside: avoid !important; break-inside: avoid !important;
-    transform: none !important;
-  }
-  .sheet-back input::placeholder { color: transparent !important; }
-
-  .sheet-back .verso-doc-header { grid-template-columns: 170px 1fr 80px !important; border: 1px solid #6b7280 !important; }
-  .sheet-back .acetech-logo-svg { width: 145px !important; height: 24px !important; }
-  .sheet-back .verso-doc-header .doc-logo-cell,
-  .sheet-back .verso-doc-header .doc-title-cell { border-right: 1px solid #6b7280 !important; padding: 2px 6px !important; }
-  .sheet-back .verso-doc-header .doc-title-cell h2 { font-size: 12px !important; color: #374151 !important; }
-  .sheet-back .verso-doc-header .doc-code-cell { font-size: 8.5px !important; padding: 1px 4px !important; color: #4b5563 !important; }
-
-  .sheet-back .verso-meta-table td {
-    border: 1px solid #6b7280 !important;
-    font-size: 9px !important;
-    padding: 1px 4px !important;
-    height: 16px !important;
-    color: #4b5563 !important;
-  }
-  .sheet-back .verso-operador-wrap input {
-    border: none !important;
-    background: transparent !important;
-    font-size: 9px !important;
-    height: 14px !important;
-    min-height: 14px !important;
-    color: #374151 !important;
-  }
-
-  /* VERSO - CONTROLE DE PROCESSO (20px) */
-  .sheet-back .verso-process-table th {
-    background: #f8fafc !important;
-    color: #374151 !important;
-    border: 1px solid #6b7280 !important;
-    font-size: 8.5px !important;
-    font-weight: 700 !important;
-    padding: 0 2px !important;
-    line-height: 1.05 !important;
-    height: 18px !important;
-  }
-  .sheet-back .verso-process-table td {
-    border: 1px solid #6b7280 !important;
-    color: #4b5563 !important;
-    font-size: 9.5px !important;
-    padding: 0 3px !important;
-    line-height: 1.08 !important;
-    height: 20px !important;
-  }
-  .sheet-back .verso-process-table td input {
-    font-size: 9.5px !important;
-    height: 18px !important;
-    min-height: 18px !important;
-    padding: 0 2px !important;
-    color: #374151 !important;
-  }
-  .sheet-back .temp-label { background: #ffffff !important; color: #374151 !important; font-size: 8px !important; }
-  .sheet-back .camisa-cell,
-  .sheet-back .recurso-cell { font-size: 8.5px !important; height: 18px !important; color: #374151 !important; }
-
-  /* VERSO - INSPEÇÃO (TABELA ÚNICA, SEM DUPLICAÇÃO) */
-  .sheet-back .verso-inspection {
-    display: table !important;
-    width: 100% !important;
-    page-break-inside: avoid !important;
-    break-inside: avoid !important;
-  }
-  .sheet-back .verso-inspection th {
-    background: #f8fafc !important;
-    color: #374151 !important;
-    border: 1px solid #6b7280 !important;
-    font-size: 8.6px !important;
-    font-weight: 700 !important;
-    padding: 0 2px !important;
-    line-height: 1.05 !important;
-    height: 15px !important;
-  }
-
-  /* VERSO - ITENS DO 1 AO 12 - 19px COM LEITURA IDEAL */
-  .sheet-back .verso-inspection td {
-    border: 1px solid #6b7280 !important;
-    color: #4b5563 !important;
-    font-size: 9.5px !important;
-    padding: 0 3px !important;
-    line-height: 1.05 !important;
-    height: 19px !important;
-  }
-  .sheet-back .verso-inspection tr.subband-row td {
-    height: 12px !important;
-    padding: 0 !important;
-    font-size: 7.5px !important;
-    line-height: 1 !important;
-  }
-  .sheet-back .verso-inspection td:first-child {
-    font-size: 10.5px !important;
-    font-weight: 700 !important;
-    text-align: center !important;
-    color: #374151 !important;
-  }
-  .sheet-back .verso-inspection td:nth-child(2) {
-    font-size: 9.8px !important;
-    font-weight: 700 !important;
-    color: #374151 !important;
-  }
-  .sheet-back .verso-inspection td:nth-child(3),
-  .sheet-back .verso-inspection td:nth-child(4) {
-    font-size: 8.3px !important;
-    line-height: 1.02 !important;
-    color: #4b5563 !important;
-  }
-  .sheet-back .subpair-split { font-size: 7.2px !important; color: #374151 !important; }
-  .sheet-back .subpair-split span { padding: 0 !important; }
-  .sheet-back .subpair-split span:first-child { border-right: 1px solid #6b7280 !important; }
-  .sheet-back .insp-cell { padding: 0 !important; }
-
-  /* VERSO - APROVAÇÃO (TABELA SEPARADA, SEM REPETIR ITENS DE CONTROLE) */
-  .sheet-back .verso-aprovacao {
-    display: table !important;
-    width: 100% !important;
-    margin-top: 0 !important;
-    page-break-inside: avoid !important;
-    break-inside: avoid !important;
-  }
-  .sheet-back .verso-aprovacao td {
-    border: 1px solid #6b7280 !important;
-    color: #4b5563 !important;
-    font-size: 9.5px !important;
-    padding: 0 3px !important;
-    line-height: 1.05 !important;
-    height: 16px !important;
-    vertical-align: middle !important;
-  }
-  .sheet-back .verso-aprovacao tr.aprovacao-sign-row td {
-    height: 24px !important;
-    min-height: 24px !important;
-    vertical-align: middle !important;
-  }
-  .sheet-back .aprovacao-role-cell {
-    background: #ffffff !important;
-    color: #374151 !important;
-    font-size: 8.8px !important;
-    font-weight: 700 !important;
-    text-align: center !important;
-  }
-
-  /* CÉLULAS DE HORÁRIO / DATA SUAVES E LEGÍVEIS NA IMPRESSÃO */
-  .sheet-back .hora-data-label {
-    background: #ffffff !important;
-    color: #374151 !important;
-    border: 1px solid #6b7280 !important;
-    font-size: 8.5px !important;
-    padding: 0 3px !important;
-  }
-  .sheet-back .hora-data-cell {
-    background: #ffffff !important;
-    color: #374151 !important;
-    border: 1px solid #6b7280 !important;
-    padding: 0 2px !important;
-  }
-  .sheet-back .hora-data-input {
-    color: #374151 !important;
-    background: transparent !important;
-    font-size: 9px !important;
-    height: 14px !important;
-    min-height: 14px !important;
-  }
-
-  .sheet-back .subband-th { background: #f8fafc !important; color: #374151 !important; font-size: 8px !important; }
-  .sheet-back .subband-mm { background: #ffffff !important; color: #374151 !important; font-size: 7.5px !important; }
-  .sheet-back .aprovacao-sign-cell { height: 24px !important; min-height: 24px !important; background: #ffffff !important; }
-
-  /* CHECKBOXES / CAIXAS DIVIDIDAS E VALORES IMPRESSOS NA INSPEÇÃO */
-  .print-pair-empty { display: grid; grid-template-columns: 1fr 1fr; width: 100%; height: 18px; align-items: center; }
-  .print-pair-empty span:first-child { border-right: 1px solid #9ca3af; height: 100%; }
-  .print-filled-val { display: block; text-align: center; font-weight: 700; font-size: 9px; }
-  .print-filled-ok { color: #15803d; }
-  .print-filled-nok { color: #b91c1c; }
-  .print-filled-blue { color: #1e40af; }
-  .print-free-filled { display: block; text-align: center; font-size: 9.5px; font-weight: 600; color: #374151; }
-  .print-free-empty { height: 14px; }
-}
-
-/* MODO DE EXPORTAÇÃO DIRETA DE PDF SALVO (A4 PAISAGEM 297mm x 210mm) */
-body.pdf-export-mode { background: #ffffff !important; margin: 0 !important; padding: 0 !important; }
-body.pdf-export-mode .no-print,
-body.pdf-export-mode .credit-bar { display: none !important; }
-body.pdf-export-mode .print-only,
-body.pdf-export-mode .sec-print { display: block !important; }
-body.pdf-export-mode .print-page-front {
-  width: 297mm !important; height: 210mm !important; padding: 5mm !important;
-  box-sizing: border-box !important; background: #ffffff !important;
-}
-body.pdf-export-mode .print-page-back {
-  width: 297mm !important; height: 210mm !important; padding: 5mm 5mm 8mm 5mm !important;
-  box-sizing: border-box !important; background: #ffffff !important;
-}
-body.pdf-export-mode .sheet-front {
-  width: 287mm !important; height: 200mm !important; padding: 3mm 3.5mm 2.5mm 3.5mm !important;
-  box-sizing: border-box !important; overflow: hidden !important; border: 1px solid #6b7280 !important;
-  display: flex !important; flex-direction: column !important; justify-content: space-between !important; gap: 4px !important;
-}
-body.pdf-export-mode .sheet-front .front-ink-table th {
-  background: #f8fafc !important; color: #374151 !important; border: 1px solid #6b7280 !important;
-  font-size: 7.8px !important; padding: 2.5px 2px !important; text-align: center !important;
-}
-body.pdf-export-mode .sheet-front .front-ink-table td {
-  border: 1px solid #6b7280 !important; color: #374151 !important; font-size: 10px !important; padding: 2px 3px !important; height: 24px !important;
-}
-body.pdf-export-mode .sheet-back {
-  width: 287mm !important; height: 197mm !important; padding: 2mm 2.5mm !important;
-  box-sizing: border-box !important; overflow: hidden !important; border: 1px solid #6b7280 !important;
-  display: flex !important; flex-direction: column !important; justify-content: flex-start !important; gap: 2px !important;
-}
-body.pdf-export-mode .sheet-back .verso-process-table th,
-body.pdf-export-mode .sheet-back .verso-inspection th {
-  background: #f8fafc !important; color: #374151 !important; border: 1px solid #6b7280 !important;
-}
-body.pdf-export-mode .sheet-back .verso-process-table td { height: 20px !important; border: 1px solid #6b7280 !important; }
-body.pdf-export-mode .sheet-back .verso-inspection td { height: 19px !important; border: 1px solid #6b7280 !important; }
-body.pdf-export-mode .sheet-back .verso-inspection tr.subband-row td { height: 12px !important; padding: 0 !important; }
-body.pdf-export-mode .sheet-back .verso-aprovacao tr.aprovacao-sign-row td,
-body.pdf-export-mode .sheet-back .aprovacao-sign-cell { height: 24px !important; }
-body.pdf-export-mode .pdf-text-span { display: inline-block; width: 100%; font-size: inherit; font-weight: inherit; color: #374151; }
-body.pdf-export-mode .print-pair-empty { display: grid; grid-template-columns: 1fr 1fr; width: 100%; height: 18px; align-items: center; }
-body.pdf-export-mode .print-pair-empty span:first-child { border-right: 1px solid #9ca3af; height: 100%; }
-body.pdf-export-mode .print-filled-val { display: block; text-align: center; font-weight: 700; font-size: 9px; }
-body.pdf-export-mode .print-filled-ok { color: #15803d; }
-body.pdf-export-mode .print-filled-nok { color: #b91c1c; }
-body.pdf-export-mode .print-filled-blue { color: #1e40af; }
-body.pdf-export-mode .print-free-filled { display: block; text-align: center; font-size: 9.5px; font-weight: 600; color: #374151; }
+  <!-- FIREBASE - ENVIAR PARA RELATORIO -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, push, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    const firebaseConfig = {
+      apiKey: "AIzaSyBg962d3YVRI8marsy1X88jFj914tmGYLg",
+      authDomain: "acetech-tintas.firebaseapp.com",
+      databaseURL: "https://acetech-tintas-default-rtdb.firebaseio.com",
+      projectId: "acetech-tintas",
+      storageBucket: "acetech-tintas.firebasestorage.app",
+      messagingSenderId: "466619613691",
+      appId: "1:466619613691:web:88cc07b6d64bb7b12f0b5e"
+    };
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    function val(id){ const el=document.getElementById(id); return el ? el.value : ""; }
+    function coletarLinhas(tbodyId){
+      const tb=document.getElementById(tbodyId);
+      if(!tb) return [];
+      return [...tb.querySelectorAll('tr')].map(tr=>{
+        return [...tr.querySelectorAll('input,select,textarea')].map(c=>c.value);
+      }).filter(linha=> linha.some(v=> v && String(v).trim()!==""));
+    }
+    function mostrarMsg(texto, erro=false){
+      const m=document.getElementById('msg-envio-relatorio');
+      m.textContent=texto; m.style.display='block'; m.style.background= erro ? '#DC2626' : '#16a34a';
+      setTimeout(()=> m.style.display='none', 4000);
+    }
+    document.getElementById('btn-enviar-relatorio').addEventListener('click', async ()=>{
+      const btn=document.getElementById('btn-enviar-relatorio');
+      btn.disabled=true; btn.textContent='Enviando...';
+      try{
+        const ficha={
+          tipo:"FR-032",
+          cliente: val('cliente'),
+          data: val('data'),
+          produto: val('produto'),
+          op: val('op'),
+          turno: val('turno'),
+          maquina: val('maquina'),
+          operador: val('v-operador'),
+          colorista: val('colorista'),
+          obs: val('obs'),
+          acertoMin: val('acerto-min'),
+          acertoCores: val('acerto-cores'),
+          ajusteMin: val('ajuste-min'),
+          ajusteCores: val('ajuste-cores'),
+          tintasCasaTinta: coletarLinhas('main-rows'),
+          versoProcesso: coletarLinhas('verso-process-rows'),
+          versoInspecao: coletarLinhas('verso-inspection-rows'),
+          versoAprovacao: coletarLinhas('verso-aprovacao-rows'),
+          dataCriacao: new Date().toISOString(),
+          status:"nova",
+          origem:"controledeprocesso-Impressao"
+        };
+        if(!ficha.cliente && !ficha.op && ficha.tintasCasaTinta.length===0){
+          mostrarMsg('Preencha cliente, OP ou pelo menos uma tinta antes de enviar!', true);
+          btn.disabled=false; btn.textContent='🚀 Enviar para Relatório';
+          return;
+        }
+        const novoRef = push(ref(db, 'fichas'));
+        await set(novoRef, ficha);
+        mostrarMsg('✅ Ficha enviada para o Relatório de Performance!');
+        try{ localStorage.setItem('ultimaFichaEnviada', JSON.stringify(ficha)); }catch(e){}
+      }catch(e){
+        console.error(e);
+        mostrarMsg('Erro ao enviar: '+e.message, true);
+      }
+      btn.disabled=false; btn.textContent='🚀 Enviar para Relatório';
+    });
+  </script>
+</body>
+</html>
