@@ -43,6 +43,7 @@
     </div>
     <div class="toolbar-actions">
       <a href="https://devhenriquejs-commits.github.io/Menu-ComexiImpressao/" class="btn btn-outline btn-menu-back">← Voltar ao Menu</a>
+      <button type="button" id="btn-enviar-relatorio" class="btn" style="background:#16a34a;color:#fff;border-color:#16a34a;font-weight:900">🚀 Enviar para Relatório</button>
       <button type="button" class="btn btn-blue" onclick="savePdfSheet()">Salvar PDF / Imprimir</button>
       <button type="button" class="btn btn-outline" onclick="printSheet('front')">Imprimir Frente</button>
       <button type="button" class="btn btn-outline" onclick="printSheet('back')">Imprimir Verso</button>
@@ -54,7 +55,6 @@
 
   <main class="layout">
     <div class="sheets-stack">
-      <!-- FRENTE: FR-032 Pág 2/2 - CONTROLE DE ACOMPANHAMENTO CASA DE TINTA E OPERACIONAL -->
       <div class="print-page print-page-front">
         <section class="sheet sheet-front">
           <div class="doc-header-table front-doc-header">
@@ -209,7 +209,6 @@
         </section>
       </div>
 
-      <!-- VERSO: FR-032 Pág 1/2 - CONTROLE DE PROCESSO E INSPEÇÃO - IMPRESSÃO -->
       <div class="print-page print-page-back">
         <section class="sheet sheet-back">
           <div class="doc-header-table verso-doc-header">
@@ -381,6 +380,29 @@
     </div>
   </div>
 
+  <div id="msg-envio-relatorio" style="position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#16a34a;color:#fff;padding:12px 18px;border-radius:999px;font-size:14px;font-weight:700;z-index:9999;display:none"></div>
+
   <script src="script.js?v=20261136"></script>
+
+  <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getDatabase, ref, push, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+  const firebaseConfig = { apiKey: "AIzaSyBg962d3YVRI8marsy1X88jFj914tmGYLg", authDomain: "acetech-tintas.firebaseapp.com", databaseURL: "https://acetech-tintas-default-rtdb.firebaseio.com", projectId: "acetech-tintas", storageBucket: "acetech-tintas.firebasestorage.app", messagingSenderId: "466619613691", appId: "1:466619613691:web:88cc07b6d64bb7b12f0b5e" };
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+  function val(id){ const el=document.getElementById(id); return el ? el.value : ""; }
+  function coletarLinhas(tbodyId){ const tb=document.getElementById(tbodyId); if(!tb) return []; return [...tb.querySelectorAll('tr')].map(tr=> [...tr.querySelectorAll('input,select,textarea')].map(c=>c.value)).filter(l=> l.some(v=> v && String(v).trim()!=="")); }
+  function mostrarMsg(t,erro=false){ const m=document.getElementById('msg-envio-relatorio'); m.textContent=t; m.style.display='block'; m.style.background= erro ? '#DC2626' : '#16a34a'; setTimeout(()=> m.style.display='none',4000); }
+  document.getElementById('btn-enviar-relatorio').addEventListener('click', async ()=>{
+    const btn=document.getElementById('btn-enviar-relatorio'); btn.disabled=true; btn.textContent='Enviando...';
+    try{
+      const ficha={ tipo:"FR-032", cliente:val('cliente'), data:val('data'), produto:val('produto'), op:val('op'), turno:val('turno'), maquina:val('maquina'), operador:val('v-operador'), colorista:val('colorista'), obs:val('obs'), acertoMin:val('acerto-min'), acertoCores:val('acerto-cores'), ajusteMin:val('ajuste-min'), ajusteCores:val('ajuste-cores'), tintasCasaTinta:coletarLinhas('main-rows'), versoProcesso:coletarLinhas('verso-process-rows'), versoInspecao:coletarLinhas('verso-inspection-rows'), dataCriacao:new Date().toISOString(), status:"nova", origem:"controledeprocesso-Impressao" };
+      if(!ficha.cliente && !ficha.op && ficha.tintasCasaTinta.length===0){ mostrarMsg('Preencha cliente, OP ou pelo menos uma tinta!',true); btn.disabled=false; btn.textContent='🚀 Enviar para Relatório'; return; }
+      await set(push(ref(db,'fichas')), ficha);
+      mostrarMsg('✅ Ficha enviada para o Relatório de Performance!');
+    }catch(e){ mostrarMsg('Erro: '+e.message,true); }
+    btn.disabled=false; btn.textContent='🚀 Enviar para Relatório';
+  });
+  </script>
 </body>
 </html>
