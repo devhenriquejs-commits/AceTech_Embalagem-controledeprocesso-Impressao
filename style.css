@@ -171,10 +171,10 @@ body.dark .quick-print-label { color: #cbd5e1; }
 @media (max-width: 1024px) { .layout { grid-template-columns: 1fr; } }
 
 @media print {
-  @page { size: 297mm 210mm; margin: 0; }
+  @page { size: A4 landscape; margin: 7mm 10mm; }
 
   html, body {
-    width: 297mm !important; height: auto !important;
+    width: 100% !important; max-width: 100% !important; height: auto !important;
     margin: 0 !important; padding: 0 !important;
     background: #fff !important; overflow: visible !important;
     -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
@@ -183,16 +183,17 @@ body.dark .quick-print-label { color: #cbd5e1; }
   .print-only, .sec-print { display: block !important; }
   .layout, .sheets-stack {
     display: block !important; margin: 0 !important; padding: 0 !important;
-    width: 297mm !important; max-width: none !important;
+    width: 100% !important; max-width: 100% !important;
   }
 
-  /* BEIRADA BRANCA DE SEGURANÇA GARANTIDA VIA PADDING DO WRAPPER */
+  /* PÁGINA FLUIDA 100% DENTRO DA ÁREA IMPRIMÍVEL SEGURA (EVITA CORTE NAS LATERAIS) */
   .print-page-front {
     display: block !important;
-    width: 297mm !important;
-    height: 209mm !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
     margin: 0 !important;
-    padding: 5mm 5mm 5mm 5mm !important;
+    padding: 0 !important;
     box-sizing: border-box !important;
     background: #ffffff !important;
     page-break-after: always !important;
@@ -203,10 +204,11 @@ body.dark .quick-print-label { color: #cbd5e1; }
 
   .print-page-back {
     display: block !important;
-    width: 297mm !important;
-    height: 209mm !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
     margin: 0 !important;
-    padding: 5mm 5mm 8mm 5mm !important;
+    padding: 0 !important;
     box-sizing: border-box !important;
     background: #ffffff !important;
     page-break-after: auto !important;
@@ -221,15 +223,16 @@ body.dark .quick-print-label { color: #cbd5e1; }
 
   /* FRENTE (Pág 2/2) — ECONÔMICO E PADRÃO FR-032 */
   .sheet-front {
-    width: 287mm !important; height: 199mm !important;
+    width: 100% !important; max-width: 100% !important; height: auto !important; min-height: 186mm !important;
     margin: 0 !important; padding: 3mm 3.5mm 2.5mm 3.5mm !important;
-    box-sizing: border-box !important; overflow: hidden !important;
+    box-sizing: border-box !important; overflow: visible !important;
     display: flex !important; flex-direction: column !important; justify-content: space-between !important; gap: 4px !important;
     border: 1px solid #6b7280 !important;
     color: #374151 !important;
   }
+  .sheet-front table { width: 100% !important; max-width: 100% !important; table-layout: fixed !important; }
   .sheet-front input::placeholder { color: transparent !important; }
-  .sheet-front .doc-header-table { border: 1px solid #6b7280 !important; }
+  .sheet-front .doc-header-table { width: 100% !important; border: 1px solid #6b7280 !important; }
   .sheet-front .doc-logo-cell,
   .sheet-front .doc-title-cell { border-right: 1px solid #6b7280 !important; }
   .sheet-front .acetech-logo-svg { width: 150px !important; height: 28px !important; }
@@ -251,11 +254,11 @@ body.dark .quick-print-label { color: #cbd5e1; }
   .sheet-front .iso-footer-table th { background: #f8fafc !important; color: #374151 !important; border: 1px solid #6b7280 !important; font-size: 7.5px !important; padding: 1.5px 3px !important; }
   .sheet-front .iso-footer-table td { border: 1px solid #6b7280 !important; color: #4b5563 !important; font-size: 7.5px !important; padding: 1.5px 3px !important; }
 
-  /* VERSO (Pág 1/2) — CINZA MAIS CLARO PARA ECONOMIZAR TINTA E ALTURA EXATA EM 1 PÁGINA */
+  /* VERSO (Pág 1/2) — LARGURA 100% DA ÁREA ÚTIL, SEM CORTES LATERAIS E EM 1 PÁGINA */
   .sheet-back {
-    width: 287mm !important; height: 196mm !important;
-    margin: 0 !important; padding: 2mm 2.5mm 2mm 2.5mm !important;
-    box-sizing: border-box !important; overflow: hidden !important;
+    width: 100% !important; max-width: 100% !important; height: auto !important;
+    margin: 0 !important; padding: 2mm 2.5mm !important;
+    box-sizing: border-box !important; overflow: visible !important;
     display: flex !important; flex-direction: column !important; justify-content: flex-start !important;
     gap: 2px !important;
     border: 1px solid #6b7280 !important;
@@ -263,18 +266,19 @@ body.dark .quick-print-label { color: #cbd5e1; }
     page-break-inside: avoid !important; break-inside: avoid !important;
     transform: none !important;
   }
+  .sheet-back table { width: 100% !important; max-width: 100% !important; table-layout: fixed !important; }
   .sheet-back input::placeholder { color: transparent !important; }
 
-  .sheet-back .verso-doc-header { grid-template-columns: 170px 1fr 80px !important; border: 1px solid #6b7280 !important; }
-  .sheet-back .acetech-logo-svg { width: 145px !important; height: 24px !important; }
+  .sheet-back .verso-doc-header { width: 100% !important; grid-template-columns: 165px 1fr 78px !important; border: 1px solid #6b7280 !important; }
+  .sheet-back .acetech-logo-svg { width: 140px !important; height: 24px !important; }
   .sheet-back .verso-doc-header .doc-logo-cell,
   .sheet-back .verso-doc-header .doc-title-cell { border-right: 1px solid #6b7280 !important; padding: 2px 6px !important; }
-  .sheet-back .verso-doc-header .doc-title-cell h2 { font-size: 12px !important; color: #374151 !important; }
+  .sheet-back .verso-doc-header .doc-title-cell h2 { font-size: 11.8px !important; color: #374151 !important; }
   .sheet-back .verso-doc-header .doc-code-cell { font-size: 8.5px !important; padding: 1px 4px !important; color: #4b5563 !important; }
 
   .sheet-back .verso-meta-table td {
     border: 1px solid #6b7280 !important;
-    font-size: 9px !important;
+    font-size: 8.8px !important;
     padding: 1px 4px !important;
     height: 16px !important;
     color: #4b5563 !important;
@@ -282,46 +286,49 @@ body.dark .quick-print-label { color: #cbd5e1; }
   .sheet-back .verso-operador-wrap input {
     border: none !important;
     background: transparent !important;
-    font-size: 9px !important;
+    font-size: 8.8px !important;
     height: 14px !important;
     min-height: 14px !important;
     color: #374151 !important;
   }
 
-  /* VERSO - CONTROLE DE PROCESSO (20px) */
+  /* VERSO - CONTROLE DE PROCESSO */
   .sheet-back .verso-process-table th {
     background: #f8fafc !important;
     color: #374151 !important;
     border: 1px solid #6b7280 !important;
-    font-size: 8.5px !important;
+    font-size: 7.8px !important;
     font-weight: 700 !important;
     padding: 0 2px !important;
     line-height: 1.05 !important;
     height: 18px !important;
+    overflow-wrap: break-word !important;
+    word-wrap: break-word !important;
   }
   .sheet-back .verso-process-table td {
     border: 1px solid #6b7280 !important;
     color: #4b5563 !important;
-    font-size: 9.5px !important;
-    padding: 0 3px !important;
+    font-size: 9.2px !important;
+    padding: 0 2px !important;
     line-height: 1.08 !important;
-    height: 20px !important;
+    height: 19px !important;
   }
   .sheet-back .verso-process-table td input {
-    font-size: 9.5px !important;
-    height: 18px !important;
-    min-height: 18px !important;
+    font-size: 9.2px !important;
+    height: 17px !important;
+    min-height: 17px !important;
     padding: 0 2px !important;
     color: #374151 !important;
   }
-  .sheet-back .temp-label { background: #ffffff !important; color: #374151 !important; font-size: 8px !important; }
+  .sheet-back .temp-label { background: #ffffff !important; color: #374151 !important; font-size: 7.8px !important; }
   .sheet-back .camisa-cell,
-  .sheet-back .recurso-cell { font-size: 8.5px !important; height: 18px !important; color: #374151 !important; }
+  .sheet-back .recurso-cell { font-size: 8.2px !important; height: 18px !important; color: #374151 !important; }
 
   /* VERSO - INSPEÇÃO (TABELA ÚNICA, SEM DUPLICAÇÃO) */
   .sheet-back .verso-inspection {
     display: table !important;
     width: 100% !important;
+    max-width: 100% !important;
     page-break-inside: avoid !important;
     break-inside: avoid !important;
   }
@@ -329,46 +336,48 @@ body.dark .quick-print-label { color: #cbd5e1; }
     background: #f8fafc !important;
     color: #374151 !important;
     border: 1px solid #6b7280 !important;
-    font-size: 8.6px !important;
+    font-size: 8px !important;
     font-weight: 700 !important;
     padding: 0 2px !important;
     line-height: 1.05 !important;
     height: 15px !important;
+    overflow-wrap: break-word !important;
+    word-wrap: break-word !important;
   }
 
-  /* VERSO - ITENS DO 1 AO 12 - 19px COM LEITURA IDEAL */
+  /* VERSO - ITENS DO 1 AO 12 */
   .sheet-back .verso-inspection td {
     border: 1px solid #6b7280 !important;
     color: #4b5563 !important;
-    font-size: 9.5px !important;
-    padding: 0 3px !important;
+    font-size: 9.2px !important;
+    padding: 0 2px !important;
     line-height: 1.05 !important;
-    height: 19px !important;
+    height: 18px !important;
   }
   .sheet-back .verso-inspection tr.subband-row td {
     height: 12px !important;
     padding: 0 !important;
-    font-size: 7.5px !important;
+    font-size: 7.2px !important;
     line-height: 1 !important;
   }
   .sheet-back .verso-inspection td:first-child {
-    font-size: 10.5px !important;
+    font-size: 9.8px !important;
     font-weight: 700 !important;
     text-align: center !important;
     color: #374151 !important;
   }
   .sheet-back .verso-inspection td:nth-child(2) {
-    font-size: 9.8px !important;
+    font-size: 9.2px !important;
     font-weight: 700 !important;
     color: #374151 !important;
   }
   .sheet-back .verso-inspection td:nth-child(3),
   .sheet-back .verso-inspection td:nth-child(4) {
-    font-size: 8.3px !important;
+    font-size: 8px !important;
     line-height: 1.02 !important;
     color: #4b5563 !important;
   }
-  .sheet-back .subpair-split { font-size: 7.2px !important; color: #374151 !important; }
+  .sheet-back .subpair-split { font-size: 7px !important; color: #374151 !important; }
   .sheet-back .subpair-split span { padding: 0 !important; }
   .sheet-back .subpair-split span:first-child { border-right: 1px solid #6b7280 !important; }
   .sheet-back .insp-cell { padding: 0 !important; }
@@ -377,6 +386,7 @@ body.dark .quick-print-label { color: #cbd5e1; }
   .sheet-back .verso-aprovacao {
     display: table !important;
     width: 100% !important;
+    max-width: 100% !important;
     margin-top: 0 !important;
     page-break-inside: avoid !important;
     break-inside: avoid !important;
@@ -384,8 +394,8 @@ body.dark .quick-print-label { color: #cbd5e1; }
   .sheet-back .verso-aprovacao td {
     border: 1px solid #6b7280 !important;
     color: #4b5563 !important;
-    font-size: 9.5px !important;
-    padding: 0 3px !important;
+    font-size: 9.2px !important;
+    padding: 0 2px !important;
     line-height: 1.05 !important;
     height: 16px !important;
     vertical-align: middle !important;
@@ -398,7 +408,7 @@ body.dark .quick-print-label { color: #cbd5e1; }
   .sheet-back .aprovacao-role-cell {
     background: #ffffff !important;
     color: #374151 !important;
-    font-size: 8.8px !important;
+    font-size: 8.4px !important;
     font-weight: 700 !important;
     text-align: center !important;
   }
@@ -408,7 +418,7 @@ body.dark .quick-print-label { color: #cbd5e1; }
     background: #ffffff !important;
     color: #374151 !important;
     border: 1px solid #6b7280 !important;
-    font-size: 8.5px !important;
+    font-size: 8.2px !important;
     padding: 0 3px !important;
   }
   .sheet-back .hora-data-cell {
@@ -420,48 +430,46 @@ body.dark .quick-print-label { color: #cbd5e1; }
   .sheet-back .hora-data-input {
     color: #374151 !important;
     background: transparent !important;
-    font-size: 9px !important;
+    font-size: 8.8px !important;
     height: 14px !important;
     min-height: 14px !important;
   }
 
-  .sheet-back .subband-th { background: #f8fafc !important; color: #374151 !important; font-size: 8px !important; }
-  .sheet-back .subband-mm { background: #ffffff !important; color: #374151 !important; font-size: 7.5px !important; }
+  .sheet-back .subband-th { background: #f8fafc !important; color: #374151 !important; font-size: 7.8px !important; }
+  .sheet-back .subband-mm { background: #ffffff !important; color: #374151 !important; font-size: 7.2px !important; }
   .sheet-back .aprovacao-sign-cell { height: 24px !important; min-height: 24px !important; background: #ffffff !important; }
 
-Continuando o `style.css` de onde parou - cola esse final no mesmo arquivo, depois da parte anterior:
-
-```css
   /* CHECKBOXES / CAIXAS DIVIDIDAS E VALORES IMPRESSOS NA INSPEÇÃO */
-  .print-pair-empty { display: grid; grid-template-columns: 1fr 1fr; width: 100%; height: 18px; align-items: center; }
+  .print-pair-empty { display: grid; grid-template-columns: 1fr 1fr; width: 100%; height: 17px; align-items: center; }
   .print-pair-empty span:first-child { border-right: 1px solid #9ca3af; height: 100%; }
-  .print-filled-val { display: block; text-align: center; font-weight: 700; font-size: 9px; }
+  .print-filled-val { display: block; text-align: center; font-weight: 700; font-size: 8.8px; }
   .print-filled-ok { color: #15803d; }
   .print-filled-nok { color: #b91c1c; }
   .print-filled-blue { color: #1e40af; }
-  .print-free-filled { display: block; text-align: center; font-size: 9.5px; font-weight: 600; color: #374151; }
+  .print-free-filled { display: block; text-align: center; font-size: 9.2px; font-weight: 600; color: #374151; }
   .print-free-empty { height: 14px; }
 }
 
-/* MODO DE EXPORTAÇÃO DIRETA DE PDF SALVO (A4 PAISAGEM 297mm x 210mm) */
+/* MODO DE EXPORTAÇÃO DIRETA DE PDF SALVO (A4 PAISAGEM 297mm x 210mm COM MARGENS SEGURAS) */
 body.pdf-export-mode { background: #ffffff !important; margin: 0 !important; padding: 0 !important; }
 body.pdf-export-mode .no-print,
 body.pdf-export-mode .credit-bar { display: none !important; }
 body.pdf-export-mode .print-only,
 body.pdf-export-mode .sec-print { display: block !important; }
 body.pdf-export-mode .print-page-front {
-  width: 297mm !important; height: 210mm !important; padding: 5mm !important;
+  width: 297mm !important; height: 210mm !important; padding: 8mm 10mm !important;
   box-sizing: border-box !important; background: #ffffff !important;
 }
 body.pdf-export-mode .print-page-back {
-  width: 297mm !important; height: 210mm !important; padding: 5mm 5mm 8mm 5mm !important;
+  width: 297mm !important; height: 210mm !important; padding: 7mm 10mm !important;
   box-sizing: border-box !important; background: #ffffff !important;
 }
 body.pdf-export-mode .sheet-front {
-  width: 287mm !important; height: 200mm !important; padding: 3mm 3.5mm 2.5mm 3.5mm !important;
-  box-sizing: border-box !important; overflow: hidden !important; border: 1px solid #6b7280 !important;
+  width: 100% !important; height: 100% !important; padding: 3mm 3.5mm 2.5mm 3.5mm !important;
+  box-sizing: border-box !important; overflow: visible !important; border: 1px solid #6b7280 !important;
   display: flex !important; flex-direction: column !important; justify-content: space-between !important; gap: 4px !important;
 }
+body.pdf-export-mode .sheet-front table { width: 100% !important; max-width: 100% !important; table-layout: fixed !important; }
 body.pdf-export-mode .sheet-front .front-ink-table th {
   background: #f8fafc !important; color: #374151 !important; border: 1px solid #6b7280 !important;
   font-size: 7.8px !important; padding: 2.5px 2px !important; text-align: center !important;
@@ -470,24 +478,28 @@ body.pdf-export-mode .sheet-front .front-ink-table td {
   border: 1px solid #6b7280 !important; color: #374151 !important; font-size: 10px !important; padding: 2px 3px !important; height: 24px !important;
 }
 body.pdf-export-mode .sheet-back {
-  width: 287mm !important; height: 197mm !important; padding: 2mm 2.5mm !important;
-  box-sizing: border-box !important; overflow: hidden !important; border: 1px solid #6b7280 !important;
+  width: 100% !important; height: auto !important; max-height: 100% !important; padding: 2mm 2.5mm !important;
+  box-sizing: border-box !important; overflow: visible !important; border: 1px solid #6b7280 !important;
   display: flex !important; flex-direction: column !important; justify-content: flex-start !important; gap: 2px !important;
 }
+body.pdf-export-mode .sheet-back table { width: 100% !important; max-width: 100% !important; table-layout: fixed !important; }
+body.pdf-export-mode .sheet-back .verso-doc-header { width: 100% !important; grid-template-columns: 165px 1fr 78px !important; }
 body.pdf-export-mode .sheet-back .verso-process-table th,
 body.pdf-export-mode .sheet-back .verso-inspection th {
   background: #f8fafc !important; color: #374151 !important; border: 1px solid #6b7280 !important;
+  font-size: 8px !important; overflow-wrap: break-word !important;
 }
-body.pdf-export-mode .sheet-back .verso-process-table td { height: 20px !important; border: 1px solid #6b7280 !important; }
-body.pdf-export-mode .sheet-back .verso-inspection td { height: 19px !important; border: 1px solid #6b7280 !important; }
+body.pdf-export-mode .sheet-back .verso-process-table td { height: 19px !important; border: 1px solid #6b7280 !important; padding: 0 2px !important; }
+body.pdf-export-mode .sheet-back .verso-inspection td { height: 18px !important; border: 1px solid #6b7280 !important; padding: 0 2px !important; }
 body.pdf-export-mode .sheet-back .verso-inspection tr.subband-row td { height: 12px !important; padding: 0 !important; }
 body.pdf-export-mode .sheet-back .verso-aprovacao tr.aprovacao-sign-row td,
 body.pdf-export-mode .sheet-back .aprovacao-sign-cell { height: 24px !important; }
 body.pdf-export-mode .pdf-text-span { display: inline-block; width: 100%; font-size: inherit; font-weight: inherit; color: #374151; }
-body.pdf-export-mode .print-pair-empty { display: grid; grid-template-columns: 1fr 1fr; width: 100%; height: 18px; align-items: center; }
+body.pdf-export-mode .print-pair-empty { display: grid; grid-template-columns: 1fr 1fr; width: 100%; height: 17px; align-items: center; }
 body.pdf-export-mode .print-pair-empty span:first-child { border-right: 1px solid #9ca3af; height: 100%; }
-body.pdf-export-mode .print-filled-val { display: block; text-align: center; font-weight: 700; font-size: 9px; }
+body.pdf-export-mode .print-filled-val { display: block; text-align: center; font-weight: 700; font-size: 8.8px; }
 body.pdf-export-mode .print-filled-ok { color: #15803d; }
 body.pdf-export-mode .print-filled-nok { color: #b91c1c; }
 body.pdf-export-mode .print-filled-blue { color: #1e40af; }
-body.pdf-export-mode .print-free-filled { display: block; text-align: center; font-size: 9.5px; font-weight: 600; color: #374151; }
+body.pdf-export-mode .print-free-filled { display: block; text-align: center; font-size: 9.2px; font-weight: 600; color: #374151; }
+body.pdf-export-mode .print-free-empty { height: 14px; }
